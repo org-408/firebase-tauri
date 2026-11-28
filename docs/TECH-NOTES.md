@@ -173,6 +173,14 @@ Tauri has loaded the plugin (`PluginManager` iterates the plugins loaded so far)
 intent without extras: that tap is not reported. Fixing it needs the intent before plugin load (an activity of the app), which a
 plugin cannot add.
 
-**Not verified:** a push delivered on iOS; the tap after a process kill that keeps the task (gap above); `requestPermissions()` (it shows a system
-prompt); `createChannel` and `deleteChannel` with real arguments; the silent-push path of the app-delegate wrapper;
+**iOS Simulator (2026-11-29, iPhone 17, iOS 27):** `requestPermissions()` showed the system prompt; a payload sent with `xcrun simctl push`
+while the app was open reached the page as `notificationReceived` (banner shown), and tapping the banner gave `notificationActionPerformed`
+(`actionId: "tap"`, `id`, `data`), so the `UNUserNotificationCenter` delegate and its two callbacks work. The Simulator has no APNs token:
+`getToken()` (and the topic methods that need it) fail with `No APNS token specified before fetching FCM Token`; that is the Simulator,
+not the plugin. A debug build opened by Xcode or run on the Simulator needs `GoogleService-Info.plist` inside `gen/apple/<name>_iOS/` (it is
+a source folder of the generated project; run `xcodegen generate` after adding it), and the Xcode run script needs `npm` on its PATH
+(Xcode does not read the shell's; Volta users prepend `$HOME/.volta/bin`). The webview takes about a minute to show on first launch.
+
+**Not verified:** a push through APNs and FCM delivered to a physical iPhone (the APNs key is registered in the test project; the
+phone was not reached); the tap after a process kill that keeps the task (gap above); `createChannel` and `deleteChannel` with real arguments; the silent-push path of the app-delegate wrapper;
 coexistence with `tauri-plugin-notification` (the delegate chaining); the web stand-in; Android below 13.
