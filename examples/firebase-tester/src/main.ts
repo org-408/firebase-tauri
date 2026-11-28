@@ -185,7 +185,11 @@ addButton('Push permission', async () => {
   document.getElementById('log')!.textContent = JSON.stringify(await FirebaseMessaging.requestPermissions());
 });
 addButton('Show token + events', async () => {
-  const { token } = await FirebaseMessaging.getToken();
+  // The events are shown even when there is no token (the iOS Simulator has no APNs token)
+  const token = await FirebaseMessaging.getToken().then(
+    (r) => r.token,
+    (e) => `error: ${e?.message ?? e}`,
+  );
   document.getElementById('log')!.textContent = JSON.stringify({ token, events }, null, 2);
 });
 addButton('Use Firebase', async () => {

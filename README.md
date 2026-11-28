@@ -157,8 +157,12 @@ What has been run, and what has not (details: [docs/TECH-NOTES.md §9](docs/TECH
   (`actionId: "tap"`). On a Pixel 6a (2026-11-28) a push reached the app closed (swiped out of the recent apps) and its tap
   started the app and gave `notificationActionPerformed`. Known gap: if Android only kills the process and keeps the task
   (the notification then restores it), the tap reaches the activity before the plugin is loaded and is not reported
-  (`onNewIntent` is called before `load`; it is not fixed). Not tried: a push on iOS, silent pushes, the permission prompt,
-  and the delegate chaining with `tauri-plugin-notification`.
+  (`onNewIntent` is called before `load`; it is not fixed). On the iOS Simulator (2026-11-29, a payload sent with
+  `xcrun simctl push`, so no APNs or FCM): the permission prompt of `requestPermissions()` appeared, a push while the app was
+  open gave `notificationReceived` with the banner, and tapping the banner gave `notificationActionPerformed`
+  (`actionId: "tap"`). The Simulator has no APNs token, so `getToken()` fails there (`No APNS token specified before fetching FCM
+  Token`). Not tried: a push through APNs and FCM to a physical iPhone, silent pushes, and the delegate chaining with
+  `tauri-plugin-notification`.
 
 **Limits you will meet:**
 
