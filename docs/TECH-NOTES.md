@@ -181,6 +181,19 @@ not the plugin. A debug build opened by Xcode or run on the Simulator needs `Goo
 a source folder of the generated project; run `xcodegen generate` after adding it), and the Xcode run script needs `npm` on its PATH
 (Xcode does not read the shell's; Volta users prepend `$HOME/.volta/bin`). The webview takes about a minute to show on first launch.
 
-**Not verified:** a push through APNs and FCM delivered to a physical iPhone (the APNs key is registered in the test project; the
-phone was not reached); the tap after a process kill that keeps the task (gap above); `createChannel` and `deleteChannel` with real arguments; the silent-push path of the app-delegate wrapper;
-coexistence with `tauri-plugin-notification` (the delegate chaining); the web stand-in; Android below 13.
+**Physical iPhone (2026-11-30):** the APNs token and the FCM token arrived; a message sent to the FCM HTTP v1 API reached the phone through
+APNs; with the app open it gave `notificationReceived` (no banner, which is the iOS default for the foreground), and tapping it from the
+background gave `notificationActionPerformed` (`actionId: "tap"`). Pitfalls found on the way:
+- The APNs key in Firebase must be a real APNs key. A "Sign in with Apple" key uploads without complaint, but FCM then answers
+  `THIRD_PARTY_AUTH_ERROR` / `InvalidProviderToken` and nothing arrives. Create the key with only "Apple Push Notifications service" ticked.
+- The console's "Send test message" shows no error, so a failed delivery looks like silence. Call
+  `POST https://fcm.googleapis.com/v1/projects/<id>/messages:send` instead (the Google OAuth 2.0 Playground, scope
+  `https://www.googleapis.com/auth/firebase.messaging`, with the account that owns the project; wait for the token exchange to finish
+  before sending, or the call gets a 403) and the real error is in the answer.
+- `aps-environment` (entitlements) and `DEVELOPMENT_TEAM` must be set in `project.yml` (`properties` of the entitlements), or xcodegen
+  empties the entitlements and no APNs token is issued.
+- The tester's "Use Firebase" button reloads the page, which empties the `events` list; press "Show token + events" after the push.
+
+**Not verified:** silent pushes (the silent-push path of the app-delegate wrapper); the tap after the app was swiped away on iOS;
+the tap after a process kill that keeps the task on Android (gap above); `createChannel` and `deleteChannel` with real arguments;
+coexistence with `tauri-plugin-notification` (the delegate chaining); the web stand-in; Android below 13; the production APNs key slot.
