@@ -168,7 +168,8 @@ async function runAll() {
   await invoke('save_report', {
     report: JSON.stringify({ platform, withFirebase, summary, results, events }, null, 2),
   }).catch((e) => {
-    document.getElementById('summary')!.textContent = `${summary} (origin ${location.origin}; report not saved: ${e?.message ?? e})`;
+    document.getElementById('summary')!.textContent =
+      `${summary} (origin ${location.origin}; report not saved: ${e?.message ?? e})`;
   });
 }
 
