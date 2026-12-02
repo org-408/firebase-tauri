@@ -167,11 +167,14 @@ The tap worked with the app alive in the background.
 **Tap that starts the app, Android (2026-11-28, Pixel 6a):** `onNewIntent` is not called for the launch intent, so `load` reads
 `activity.getIntent()` (`google.message_id` in its extras) once per message id. Checked with the app swiped out of the recent
 apps, a console test message to that device only: the notification was shown, the tap started the app, the event was retained
-until the page's listener existed and then reached it (`actionId: "tap"`, message `id`, `data`). **Gap, not fixed:** when only the
-process was killed (`am kill`) and the task stayed, the notification restores that task and Android calls `onNewIntent` before
-Tauri has loaded the plugin (`PluginManager` iterates the plugins loaded so far), while `getIntent()` is the task's old root
-intent without extras: that tap is not reported. Fixing it needs the intent before plugin load (an activity of the app), which a
-plugin cannot add.
+until the page's listener existed and then reached it (`actionId: "tap"`, message `id`, `data`). **Process killed, task kept, Android (2026-11-30, Pixel 6a):** when only the process was killed (`am kill`) and the task stayed,
+the notification restores that task and Android calls `onNewIntent` before Tauri has loaded the plugin (`PluginManager` iterates the
+plugins loaded so far), while `getIntent()` is the task's old root intent. That tap was not reported. Fixed: a `ContentProvider`
+(`NotificationIntentCatcher`, merged into the app's manifest, so it exists before any activity) registers
+`ActivityLifecycleCallbacks`; every `ComponentActivity` gets `addOnNewIntentListener(FirebaseMessagingPlugin::captureIntent)`, which
+queues the intent until `load` and drains it there. An activity restored after process death (`savedInstanceState != null`) is marked, and
+its stale launch intent is not replayed. Checked on the Pixel: the new tap was reported once and the old one was not replayed.
+`createChannel` / `deleteChannel` with real arguments were checked there too (`listChannels` shows the channel, then not).
 
 **iOS Simulator (2026-11-29, iPhone 17, iOS 27):** `requestPermissions()` showed the system prompt; a payload sent with `xcrun simctl push`
 while the app was open reached the page as `notificationReceived` (banner shown), and tapping the banner gave `notificationActionPerformed`
@@ -194,6 +197,13 @@ background gave `notificationActionPerformed` (`actionId: "tap"`). Pitfalls foun
   empties the entitlements and no APNs token is issued.
 - The tester's "Use Firebase" button reloads the page, which empties the `events` list; press "Show token + events" after the push.
 
-**Not verified:** silent pushes (the silent-push path of the app-delegate wrapper); the tap after the app was swiped away on iOS;
-the tap after a process kill that keeps the task on Android (gap above); `createChannel` and `deleteChannel` with real arguments;
-coexistence with `tauri-plugin-notification` (the delegate chaining); the web stand-in; Android below 13; the production APNs key slot.
+**Tap after the app was swiped away, iPhone (2026-12-02):** the first build did not report it (`events` had no notification entry): iOS
+hands the launching tap only to a `UNUserNotificationCenter` delegate that is set before the launch finishes, and the plugin set it
+in a `DispatchQueue.main.async` block. It is now set synchronously in `init` when that runs on the main thread (and again in the async
+block). With that build, a message sent through FCM v1 to the iPhone with the app swiped away: the tap started the app and
+`notificationActionPerformed` (`actionId: "tap"`) was in `events`.
+
+**Not verified:** a notification replaced by its `tag` (Android) / `thread-id` or `apns-collapse-id` (iOS); calling the plugins from a
+remote page (a Tauri window that loads an `https` site, with the `remote` capability); silent pushes (the silent-push path of the
+app-delegate wrapper; not needed when every push is a visible notification); coexistence with `tauri-plugin-notification` (the delegate
+chaining); the web stand-in; Android below 13; the production APNs key slot.
