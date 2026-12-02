@@ -25,12 +25,21 @@ import FirebaseCore
             FirebaseApp.configure()
         }
         Messaging.messaging().delegate = self
-        DispatchQueue.main.async {
+        // iOS hands the tap that launched the app to the notification center's delegate only if it is set before the launch
+        // has finished, so it is set right here when possible (the plugin is created before the app's run loop starts)
+        // and not in the async block below, which runs after the launch
+        let setCenterDelegate = {
             let center = UNUserNotificationCenter.current()
             if center.delegate !== self {
                 self.previousDelegate = center.delegate
                 center.delegate = self
             }
+        }
+        if Thread.isMainThread {
+            setCenterDelegate()
+        }
+        DispatchQueue.main.async {
+            setCenterDelegate()
             AppDelegateHooks.onDeviceToken = { [weak self] token in self?.handleApnsToken(token) }
             AppDelegateHooks.onRemoteNotification = { [weak self] userInfo in self?.handleRemoteNotificationReceived(userInfo: userInfo) }
             AppDelegateHooks.install()

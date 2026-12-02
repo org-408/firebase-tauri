@@ -53,6 +53,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     private static final List<RemoteMessage> pendingRemoteMessages = new ArrayList<>();
     // The notification whose tap was reported last: the launch intent is still there after the activity is recreated
     private static String lastActionMessageId = null;
+    // Set by NotificationIntentCatcher: the tap intents that arrived before the plugin was loaded, and whether the activity
+    // was restored (then `getIntent()` is the intent of an earlier tap, not a new one)
+    private static final List<Intent> pendingIntents = new ArrayList<>();
+    public static boolean launchIntentIsStale = false;
     private final Map<String, List<JSObject>> retainedEvents = new HashMap<>();
     private final Activity activity;
     private FirebaseMessaging implementation;
@@ -81,8 +85,26 @@ public class FirebaseMessagingPlugin extends Plugin {
         // A tap on a notification while the app was closed starts the activity with the message in its intent, and
         // `onNewIntent` is not called for that (Capacitor's plugin only has `handleOnNewIntent`)
         Intent launchIntent = activity.getIntent();
-        if (launchIntent != null) {
+        if (launchIntent != null && !launchIntentIsStale) {
             handleNotificationIntent(launchIntent);
+        }
+        synchronized (pendingIntents) {
+            for (Intent pending : pendingIntents) {
+                handleNotificationIntent(pending);
+            }
+            pendingIntents.clear();
+        }
+    }
+
+    /** Called by NotificationIntentCatcher for every new intent of the activity, also before the plugin is loaded */
+    public static void captureIntent(@NonNull Intent intent) {
+        synchronized (pendingIntents) {
+            FirebaseMessagingPlugin plugin = FirebaseMessagingPlugin.instance;
+            if (plugin != null) {
+                plugin.handleNotificationIntent(intent);
+            } else {
+                pendingIntents.add(intent);
+            }
         }
     }
 

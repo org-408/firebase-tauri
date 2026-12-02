@@ -192,6 +192,15 @@ addButton('Show token + events', async () => {
   );
   document.getElementById('log')!.textContent = JSON.stringify({ token, events }, null, 2);
 });
+addButton('Create + list channel', async () => {
+  // A channel that an FCM message can name with android.notification.channel_id
+  await FirebaseMessaging.createChannel({ id: 'room', name: 'Room', description: 'tester', importance: 4 });
+  document.getElementById('log')!.textContent = JSON.stringify(await FirebaseMessaging.listChannels(), null, 2);
+});
+addButton('Delete channel', async () => {
+  await FirebaseMessaging.deleteChannel({ id: 'room' });
+  document.getElementById('log')!.textContent = JSON.stringify(await FirebaseMessaging.listChannels(), null, 2);
+});
 addButton('Use Firebase', async () => {
   localStorage.setItem('firebase', '1');
   location.reload();

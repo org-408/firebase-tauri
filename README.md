@@ -155,17 +155,19 @@ What has been run, and what has not (details: [docs/TECH-NOTES.md §9](docs/TECH
 - Messaging: pushes sent from the Firebase console reached an Android emulator: `notificationReceived` with the app in the
   foreground, and with it in the background the system notification, whose tap gave `notificationActionPerformed`
   (`actionId: "tap"`). On a Pixel 6a (2026-11-28) a push reached the app closed (swiped out of the recent apps) and its tap
-  started the app and gave `notificationActionPerformed`. Known gap: if Android only kills the process and keeps the task
-  (the notification then restores it), the tap reaches the activity before the plugin is loaded and is not reported
-  (`onNewIntent` is called before `load`; it is not fixed). On the iOS Simulator (2026-11-29, a payload sent with
+  started the app and gave `notificationActionPerformed`. If Android only kills the process and keeps the task
+  (the notification then restores it), the tap reaches the activity before the plugin is loaded: the plugin now catches it early
+  (a `ContentProvider` hooks the activity; checked on the Pixel 6a, 2026-11-30), and `createChannel` / `deleteChannel` work with real arguments. On the iOS Simulator (2026-11-29, a payload sent with
   `xcrun simctl push`, so no APNs or FCM): the permission prompt of `requestPermissions()` appeared, a push while the app was
   open gave `notificationReceived` with the banner, and tapping the banner gave `notificationActionPerformed`
   (`actionId: "tap"`). The Simulator has no APNs token, so `getToken()` fails there (`No APNS token specified before fetching FCM
   Token`). On a physical iPhone (2026-11-30, a message sent
   straight to the FCM HTTP v1 API, so through FCM and APNs): the APNs token and the FCM token arrived, a push while the app was open
   gave `notificationReceived` (no banner: iOS shows none in the foreground unless the app asks for it, and the plugin does not),
-  and tapping the notification while the app was in the background gave `notificationActionPerformed` (`actionId: "tap"`). Not tried:
-  silent pushes, a tap after the app was swiped away, and the delegate chaining with `tauri-plugin-notification`.
+  and tapping the notification while the app was in the background gave `notificationActionPerformed` (`actionId: "tap"`). On the iPhone
+  (2026-12-02) a tap after the app was swiped away also gave `notificationActionPerformed`. Not tried: a notification replaced by
+  its `tag` / `thread-id`, calls from a remote page (`remote` capability), silent pushes, and the delegate chaining with
+  `tauri-plugin-notification`.
 
 **Limits you will meet:**
 

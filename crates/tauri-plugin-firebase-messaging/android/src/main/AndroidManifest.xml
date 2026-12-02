@@ -6,6 +6,11 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+        <!-- Holds a notification tap that arrives before the plugin is loaded (see the class) -->
+        <provider
+            android:name="com.org408.tauri.firebase.messaging.NotificationIntentCatcher"
+            android:authorities="${applicationId}.firebase-messaging-intent-catcher"
+            android:exported="false" />
     </application>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 </manifest>
