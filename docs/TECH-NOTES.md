@@ -203,7 +203,17 @@ in a `DispatchQueue.main.async` block. It is now set synchronously in `init` whe
 block). With that build, a message sent through FCM v1 to the iPhone with the app swiped away: the tap started the app and
 `notificationActionPerformed` (`actionId: "tap"`) was in `events`.
 
-**Not verified:** a notification replaced by its `tag` (Android) / `thread-id` or `apns-collapse-id` (iOS); calling the plugins from a
-remote page (a Tauri window that loads an `https` site, with the `remote` capability); silent pushes (the silent-push path of the
-app-delegate wrapper; not needed when every push is a visible notification); coexistence with `tauri-plugin-notification` (the delegate
-chaining); the web stand-in; Android below 13; the production APNs key slot.
+**Replacing a notification and calling from a remote page (2026-12-02):**
+- Android (Pixel 6a): two FCM v1 messages with `android.notification.tag: "room-1"` and the app in the background left one notification
+  (`tag=room-1`, text of the second) in `dumpsys notification`. iPhone: two messages with `apns.headers.apns-collapse-id: "room-1"` left one
+  notification, with the text of the second. (`thread-id` only groups; use `apns-collapse-id` to replace.)
+- Remote origin (Android, Pixel 6a): the tester page served over HTTP (`adb reverse`, `http://localhost:8765`) and loaded in the Tauri
+  window, with `examples/firebase-tester/src-tauri/capabilities/remote.json` (`remote.urls` plus the plugins' `default` permissions):
+  `isSupported`, `checkPermissions`, `getToken` (142 characters), `subscribeToTopic`, `listChannels`, `getDeliveredNotifications`,
+  `addListener` / `remove` all worked from that origin. An app command with no permission for the remote origin (`save_report`) was
+  refused (`not allowed`), so the capability is what lets the plugin through. A LAN address (`http://192.168.x.x`) was refused by Android
+  itself (`ERR_LOCAL_NETWORK_PERMISSION_MISSING`), which is not the plugin; production uses `https`.
+
+**Not verified:** calling the plugins from a remote page on iOS (an `https` site; the Android check above used `http`);
+silent pushes (the silent-push path of the app-delegate wrapper; not needed when every push is a visible notification); coexistence with
+`tauri-plugin-notification` (the delegate chaining); the web stand-in; Android below 13; the production APNs key slot.

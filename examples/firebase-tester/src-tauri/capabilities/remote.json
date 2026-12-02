@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "remote",
+  "description": "The same page served from a web server (the remote-origin check: a Tauri shell that loads a site and calls the plugins from it)",
+  "windows": ["main"],
+  "remote": { "urls": ["http://*:8765/*"] },
+  "permissions": [
+    "core:default",
+    "firebase-analytics:default",
+    "firebase-crashlytics:default",
+    "firebase-messaging:default"
+  ]
+}

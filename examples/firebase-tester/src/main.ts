@@ -201,6 +201,12 @@ addButton('Delete channel', async () => {
   await FirebaseMessaging.deleteChannel({ id: 'room' });
   document.getElementById('log')!.textContent = JSON.stringify(await FirebaseMessaging.listChannels(), null, 2);
 });
+// Remote-origin check: load this same page from a web server (VITE_REMOTE_URL at build time, e.g. http://192.168.0.2:8765/)
+if (import.meta.env.VITE_REMOTE_URL) {
+  addButton('Open remote page', async () => {
+    location.href = `${import.meta.env.VITE_REMOTE_URL}?firebase=1`;
+  });
+}
 addButton('Use Firebase', async () => {
   localStorage.setItem('firebase', '1');
   location.reload();
