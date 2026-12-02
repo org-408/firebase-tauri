@@ -213,7 +213,11 @@ block). With that build, a message sent through FCM v1 to the iPhone with the ap
   `addListener` / `remove` all worked from that origin. An app command with no permission for the remote origin (`save_report`) was
   refused (`not allowed`), so the capability is what lets the plugin through. A LAN address (`http://192.168.x.x`) was refused by Android
   itself (`ERR_LOCAL_NETWORK_PERMISSION_MISSING`), which is not the plugin; production uses `https`.
+- Remote origin (iPhone, iOS 26): the same page served from a Mac on the LAN (`http://172.22.x.x:8765`; the server log shows the iPhone fetching
+  `/?firebase=1`) and opened from the app. All 37 checks passed there, including `getToken` (142 characters) and `checkPermissions`
+  (`granted`). iOS needed, for plain `http` on the LAN only (the example's `src-tauri/Info.ios.plist`): `NSAppTransportSecurity` /
+  `NSAllowsLocalNetworking` and `NSLocalNetworkUsageDescription` (iOS asks for local-network permission). An `https` site needs neither.
 
-**Not verified:** calling the plugins from a remote page on iOS (an `https` site; the Android check above used `http`);
+**Not verified:** calling the plugins from an `https` remote page (both checks above used `http`; the plugin does not depend on the scheme);
 silent pushes (the silent-push path of the app-delegate wrapper; not needed when every push is a visible notification); coexistence with
 `tauri-plugin-notification` (the delegate chaining); the web stand-in; Android below 13; the production APNs key slot.

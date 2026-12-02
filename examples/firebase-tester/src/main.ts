@@ -164,8 +164,12 @@ async function runAll() {
   const summary = `${platform}: ${results.length - failed.length}/${results.length} ok${failed.length ? ', FAILED: ' + failed.map((f) => f.name).join('; ') : ''}`;
   document.getElementById('summary')!.textContent = summary;
   document.getElementById('log')!.textContent = JSON.stringify(results, null, 2);
+  // A remote page has no permission for this app command (the report is not saved there; the summary above stays)
   await invoke('save_report', {
     report: JSON.stringify({ platform, withFirebase, summary, results, events }, null, 2),
+  }).catch((e) => {
+    document.getElementById('summary')!.textContent =
+      `${summary} (origin ${location.origin}; report not saved: ${e?.message ?? e})`;
   });
 }
 

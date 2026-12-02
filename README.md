@@ -167,8 +167,8 @@ What has been run, and what has not (details: [docs/TECH-NOTES.md §9](docs/TECH
   and tapping the notification while the app was in the background gave `notificationActionPerformed` (`actionId: "tap"`). On the iPhone
   (2026-12-02) a tap after the app was swiped away also gave `notificationActionPerformed`. A second push with the same
   `tag` (Android) or `apns-collapse-id` (iOS) replaced the first on both devices (2026-12-02). From a remote page (a Tauri window
-  that loads a web site, with a `remote.urls` capability; example in `examples/firebase-tester`) the plugin commands worked on Android.
-  Not tried: the remote page on iOS, silent pushes, and the delegate chaining with `tauri-plugin-notification`.
+  that loads a web site, with a `remote.urls` capability; example in `examples/firebase-tester`) the plugin commands worked on Android and on the iPhone (2026-12-02; plain `http` on the LAN in the example).
+  Not tried: silent pushes, and the delegate chaining with `tauri-plugin-notification`.
 
 **Limits you will meet:**
 
