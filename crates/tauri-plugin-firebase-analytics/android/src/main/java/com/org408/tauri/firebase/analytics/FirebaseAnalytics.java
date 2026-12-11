@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/analytics 8.6.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/analytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.analytics;
 
@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
 
 public class FirebaseAnalytics {
@@ -77,8 +78,11 @@ public class FirebaseAnalytics {
         getFirebaseAnalyticsInstance().logEvent(key, bundle);
     }
 
-    public void setSessionTimeoutDuration(long duration) {
-        getFirebaseAnalyticsInstance().setSessionTimeoutDuration(duration);
+    /** `duration` is in seconds; the Android SDK takes milliseconds. A negative one is ignored, as the iOS SDK does. */
+    public void setSessionTimeoutDuration(int duration) {
+        if (duration >= 0) {
+            getFirebaseAnalyticsInstance().setSessionTimeoutDuration(TimeUnit.SECONDS.toMillis(duration));
+        }
     }
 
     public void setEnabled(boolean enabled) {

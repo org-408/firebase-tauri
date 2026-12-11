@@ -1,7 +1,7 @@
 //! Firebase Messaging for Tauri 2 on iOS and Android.
 //!
 //! A port of `@capacitor-firebase/messaging` (in
-//! [capacitor-firebase](https://github.com/capawesome-team/capacitor-firebase)) 8.6.0: every method of its
+//! [capacitor-firebase](https://github.com/capawesome-team/capacitor-firebase)) 8.7.0: every method of its
 //! `FirebaseMessagingPlugin`, with the same names, arguments and results. The work is Firebase's native SDKs', called from the
 //! Swift and Kotlin plugins in `ios/` and `android/` the way the Capacitor plugin calls them. Rust only passes each
 //! call through.

@@ -1,6 +1,6 @@
 {
   "name": "firebase-tauri-workspace",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Tauri 2 plugins for Firebase Analytics, Crashlytics and Messaging: ports of @capacitor-firebase/analytics, crashlytics and messaging",
   "license": "MIT AND Apache-2.0",

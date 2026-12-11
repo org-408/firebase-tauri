@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/analytics 8.6.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/analytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.analytics;
 
@@ -155,7 +155,7 @@ public class FirebaseAnalyticsPlugin extends Plugin {
     public void setSessionTimeoutDuration(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
         try {
-            Long duration = call.getLong("duration", 1800000L);
+            int duration = call.getInt("duration", 1800);
             implementation.setSessionTimeoutDuration(duration);
             call.resolve();
         } catch (Exception exception) {

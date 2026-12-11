@@ -9,6 +9,11 @@ only the bridge.
 Upstream: `capawesome-team/capacitor-firebase` tags `@capacitor-firebase/analytics@8.6.0`,
 `@capacitor-firebase/crashlytics@8.6.0` and `@capacitor-firebase/messaging@8.6.0` (commit `b6b63f20` for the first two; messaging
 was ported on 2026-11-28 from the published 8.6.0 package), Apache-2.0.
+8.7.0 followed in v0.1.2: its behaviour fixes were applied here (`setConsent` without `type`/`status`, `logEvent` parameters,
+`setSessionTimeoutDuration` in seconds on Android, `setCustomKey` / `recordException` values, the `criticalAlert` log line). Its
+restructuring into option and result classes was not taken over. On a Pixel 6a (41/41) and an iPhone (40/40) the tester passed,
+including the new checks (2026-12-11). Not observed: the session timeout the SDK ends up with, and the recorded keys in the
+Firebase console.
 
 | This repository (`crates/tauri-plugin-firebase-<name>/`) | Upstream (`packages/<name>/`)        | How                                                                                                      |
 | -------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |

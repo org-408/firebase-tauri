@@ -52,7 +52,8 @@ Upstream is `capawesome-team/capacitor-firebase`; the ported packages are `@capa
    it opens a PR that moves the pins and the Firebase iOS and Android SDK versions (read from the new release's
    `Package.swift` and `build.gradle`), puts the upstream source diff in the PR body, and starts CI with
    `gh workflow run ci.yml --ref <branch>`. A PR opened with `GITHUB_TOKEN` does not trigger CI by itself, but a
-   `workflow_dispatch` run does, and its checks show on the PR.
+   `workflow_dispatch` run does, and its checks show on the PR. When the PR cannot be created (this repository does not let
+   Actions create pull requests), the workflow opens an issue with the same title and a link to open it by hand.
 2. If a method was added or removed upstream, `apiParity` fails. Port it: copy `definitions.ts`, add the command on every
    layer (`build.rs`, `src/commands.rs`, `guest-js/commands.ts`, `permissions/default.toml`, Swift, Java), then bump the
    version.

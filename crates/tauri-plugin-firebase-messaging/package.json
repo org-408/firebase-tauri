@@ -1,6 +1,6 @@
 {
   "name": "tauri-plugin-firebase-messaging-api",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Firebase Cloud Messaging (push notifications) for Tauri 2 on iOS and Android: a port of @capacitor-firebase/messaging with the same API",
   "license": "MIT AND Apache-2.0",
   "author": "org-408",

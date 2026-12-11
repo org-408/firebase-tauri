@@ -15,9 +15,9 @@ Status: **v0.1.1, not published to crates.io / npm yet.** Use it from git for no
 
 | Plugin                                                            | Rust crate                           | npm package                              | Port of                              |
 | ----------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- | ------------------------------------ |
-| [Analytics](crates/tauri-plugin-firebase-analytics/README.md)     | `tauri-plugin-firebase-analytics`    | `tauri-plugin-firebase-analytics-api`    | `@capacitor-firebase/analytics` 8.6.0   |
-| [Crashlytics](crates/tauri-plugin-firebase-crashlytics/README.md) | `tauri-plugin-firebase-crashlytics`  | `tauri-plugin-firebase-crashlytics-api`  | `@capacitor-firebase/crashlytics` 8.6.0 |
-| [Messaging](crates/tauri-plugin-firebase-messaging/README.md)     | `tauri-plugin-firebase-messaging`    | `tauri-plugin-firebase-messaging-api`    | `@capacitor-firebase/messaging` 8.6.0   |
+| [Analytics](crates/tauri-plugin-firebase-analytics/README.md)     | `tauri-plugin-firebase-analytics`    | `tauri-plugin-firebase-analytics-api`    | `@capacitor-firebase/analytics` 8.7.0   |
+| [Crashlytics](crates/tauri-plugin-firebase-crashlytics/README.md) | `tauri-plugin-firebase-crashlytics`  | `tauri-plugin-firebase-crashlytics-api`  | `@capacitor-firebase/crashlytics` 8.7.0 |
+| [Messaging](crates/tauri-plugin-firebase-messaging/README.md)     | `tauri-plugin-firebase-messaging`    | `tauri-plugin-firebase-messaging-api`    | `@capacitor-firebase/messaging` 8.7.0   |
 
 This is an independent community project. It is not affiliated with or endorsed by Google, the Tauri Programme or
 Capawesome, and it is not an official Tauri plugin.

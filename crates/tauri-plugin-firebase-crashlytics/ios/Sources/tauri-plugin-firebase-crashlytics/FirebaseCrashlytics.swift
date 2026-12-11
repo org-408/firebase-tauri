@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/crashlytics 8.6.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/crashlytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import FirebaseCore
@@ -73,10 +73,11 @@ import FirebaseCrashlytics
 
         var additionalInformation: [String: Any] = [:]
         for keyAndValue in keysAndValues {
-            guard let key = keyAndValue["key"], let value = keyAndValue["value"] else {
-                return
+            // An invalid entry is skipped and the rest are recorded
+            guard let key = keyAndValue["key"] as? String, let value = keyAndValue["value"] else {
+                continue
             }
-            additionalInformation[key as! String] = value
+            additionalInformation[key] = value
         }
 
         Crashlytics.crashlytics().record(error: error, userInfo: additionalInformation)

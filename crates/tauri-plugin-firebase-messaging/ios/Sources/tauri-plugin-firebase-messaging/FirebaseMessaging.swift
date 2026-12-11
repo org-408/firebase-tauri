@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/messaging 8.6.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import UserNotifications
@@ -187,8 +187,11 @@ extension FirebaseMessaging: UNUserNotificationCenterDelegate {
                 presentationOptions.insert(.badge)
             case "sound":
                 presentationOptions.insert(.sound)
+            case "criticalAlert":
+                // Has no presentation option; only requestPermissions reads it
+                break
             default:
-                print("Unrecogizned presentation option: \(option)")
+                print("Unrecognized presentation option: \(option)")
             }
         }
 

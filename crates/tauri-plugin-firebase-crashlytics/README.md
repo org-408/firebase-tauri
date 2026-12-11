@@ -1,7 +1,7 @@
 # tauri-plugin-firebase-crashlytics
 
 Firebase Crashlytics for Tauri 2 on iOS and Android: a port of
-[`@capacitor-firebase/crashlytics`](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/crashlytics) 8.6.0.
+[`@capacitor-firebase/crashlytics`](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/crashlytics) 8.7.0.
 Every method of the Capacitor plugin, with the same names, arguments, results and errors.
 
 This folder is both the Rust crate (the Tauri plugin, with its Swift and Java code) and the npm package
