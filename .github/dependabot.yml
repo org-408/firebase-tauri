@@ -12,6 +12,14 @@ updates:
       interval: weekly
     ignore:
       - dependency-name: '@capacitor-firebase/*'
+      # Majors that must move together with something else: firebase and @capacitor/core with upstream's
+      # packages (their peerDependencies), @types/node with the Node version CI runs on
+      - dependency-name: 'firebase'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@capacitor/core'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
