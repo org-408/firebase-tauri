@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "Tauri", path: "../.tauri/tauri-api"),
-        // The same Firebase iOS SDK as @capacitor-firebase/messaging 8.6.0
+        // The same Firebase iOS SDK as @capacitor-firebase/messaging 8.7.0
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", .upToNextMajor(from: "12.7.0")),
     ],
     targets: [

@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/crashlytics 8.6.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/crashlytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.crashlytics;
 
@@ -21,24 +21,37 @@ public class FirebaseCrashlytics {
     }
 
     public void setCustomKey(String key, String type, PluginCall call) {
+        // Not call.getInt etc.: they drop a whole number above the int range
+        Object value = call.get("value");
         switch (type) {
             case "long":
-                getFirebaseCrashlyticsInstance().setCustomKey(key, Long.valueOf(call.getInt("value")));
+                check(value instanceof Integer || value instanceof Long);
+                getFirebaseCrashlyticsInstance().setCustomKey(key, ((Number) value).longValue());
                 break;
             case "int":
-                getFirebaseCrashlyticsInstance().setCustomKey(key, call.getInt("value"));
+                check(value instanceof Integer);
+                getFirebaseCrashlyticsInstance().setCustomKey(key, (Integer) value);
                 break;
             case "boolean":
-                getFirebaseCrashlyticsInstance().setCustomKey(key, call.getBoolean("value"));
+                check(value instanceof Boolean);
+                getFirebaseCrashlyticsInstance().setCustomKey(key, (Boolean) value);
                 break;
             case "float":
-                getFirebaseCrashlyticsInstance().setCustomKey(key, call.getFloat("value"));
+                check(value instanceof Number);
+                getFirebaseCrashlyticsInstance().setCustomKey(key, ((Number) value).floatValue());
                 break;
             case "double":
-                getFirebaseCrashlyticsInstance().setCustomKey(key, call.getDouble("value"));
+                check(value instanceof Number);
+                getFirebaseCrashlyticsInstance().setCustomKey(key, ((Number) value).doubleValue());
                 break;
             default:
                 getFirebaseCrashlyticsInstance().setCustomKey(key, call.getString("value"));
+        }
+    }
+
+    private static void check(boolean valid) {
+        if (!valid) {
+            throw new IllegalArgumentException(FirebaseCrashlyticsPlugin.ERROR_VALUE_INVALID);
         }
     }
 
@@ -79,8 +92,9 @@ public class FirebaseCrashlytics {
     @NonNull
     private CustomKeysAndValues getCustomKeysAndValues(@NonNull JSArray keysAndValues) {
         CustomKeysAndValues.Builder builder = new CustomKeysAndValues.Builder();
-        try {
-            for (int i = 0; i < keysAndValues.length(); i++) {
+        for (int i = 0; i < keysAndValues.length(); i++) {
+            // One try per entry: an invalid one is skipped and the rest are recorded
+            try {
                 JSONObject object = keysAndValues.getJSONObject(i);
                 String type = object.getString("type");
                 String key = object.getString("key");
@@ -89,9 +103,9 @@ public class FirebaseCrashlytics {
                 if (value != null) {
                     addCustomKeyToBuilder(builder, key, type, value);
                 }
+            } catch (JSONException error) {
+                System.err.println("An entry of keysAndValues was skipped: " + error.getMessage());
             }
-        } catch (JSONException error) {
-            System.err.println("keysAndValues cannot be converted to CustomKeysAndValues! " + error.getMessage());
         }
 
         return builder.build();
@@ -100,7 +114,7 @@ public class FirebaseCrashlytics {
     private Object getValueForType(String type, JSONObject object) throws JSONException {
         switch (type) {
             case "long":
-                return Long.valueOf(object.getInt("value"));
+                return object.getLong("value");
             case "int":
                 return object.getInt("value");
             case "boolean":

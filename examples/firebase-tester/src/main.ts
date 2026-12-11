@@ -105,6 +105,12 @@ async function runAll() {
     await handle.remove();
     return typeof handle.remove;
   });
+  await check(
+    'analytics.setConsent without type',
+    'plugin',
+    () => FirebaseAnalytics.setConsent({ status: ConsentStatus.Granted } as any),
+    'consentType must be provided.',
+  );
   // firebase checks
   await check('analytics.getAppInstanceId', 'firebase', () => FirebaseAnalytics.getAppInstanceId());
   await check('analytics.setEnabled', 'firebase', () => FirebaseAnalytics.setEnabled({ enabled: true }));
@@ -132,6 +138,23 @@ async function runAll() {
   await check('crashlytics.setUserId', 'firebase', () => FirebaseCrashlytics.setUserId({ userId: 'firebase-tester' }));
   await check('crashlytics.setCustomKey', 'firebase', () =>
     FirebaseCrashlytics.setCustomKey({ key: 'k', value: 'v', type: 'string' }),
+  );
+  await check('crashlytics.setCustomKey long above the int range', 'firebase', () =>
+    FirebaseCrashlytics.setCustomKey({ key: 'big', value: 5_000_000_000, type: 'long' }),
+  );
+  if (platform === 'android') {
+    await check(
+      'crashlytics.setCustomKey with a value that does not fit the type',
+      'firebase',
+      () => FirebaseCrashlytics.setCustomKey({ key: 'k', value: 'x', type: 'int' } as any),
+      'value is invalid.',
+    );
+  }
+  await check('crashlytics.recordException with an invalid keysAndValues entry', 'firebase', () =>
+    FirebaseCrashlytics.recordException({
+      message: 'tester exception with keys',
+      keysAndValues: [{ key: 1, value: 'x', type: 'string' } as any, { key: 'ok', value: 'v', type: 'string' }],
+    }),
   );
   await check('crashlytics.log', 'firebase', () => FirebaseCrashlytics.log({ message: 'tester log' }));
   await check('crashlytics.recordException', 'firebase', () =>

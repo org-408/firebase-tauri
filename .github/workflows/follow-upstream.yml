@@ -16,6 +16,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  issues: write
 
 jobs:
   follow:
@@ -41,20 +42,36 @@ jobs:
           crashlytics=$(node -p "require('./package.json').devDependencies['@capacitor-firebase/crashlytics']")
           messaging=$(node -p "require('./package.json').devDependencies['@capacitor-firebase/messaging']")
           branch="chore/upstream-analytics-$analytics-crashlytics-$crashlytics-messaging-$messaging"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then echo "$branch exists"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
-          git commit -am "chore(deps): follow @capacitor-firebase analytics $analytics, crashlytics $crashlytics, messaging $messaging"
-          git push origin "$branch"
+          if ! git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b "$branch"
+            git commit -am "chore(deps): follow @capacitor-firebase analytics $analytics, crashlytics $crashlytics, messaging $messaging"
+            git push origin "$branch"
+            gh workflow run ci.yml --ref "$branch"
+          fi
+          if [ "$(gh pr list --state all --head "$branch" --json number -q length)" != "0" ]; then
+            echo "$branch has a pull request"; exit 0
+          fi
           {
             echo "Follows the upstream releases. CI is started by this workflow (the checks show on the branch's head commit)."
             echo
             echo "Before merging: port what changed upstream (see the diff below), run the example app on iOS and Android if native code changed, and bump the version (docs/WORKFLOW.md §2, §6)."
             echo
-            cat "$RUNNER_TEMP/summary.md"
+            # GitHub rejects a body over 65536 characters
+            head -c 60000 "$RUNNER_TEMP/summary.md"
           } > "$RUNNER_TEMP/body.md"
-          gh pr create --base develop --head "$branch" \
-            --title "chore(deps): follow @capacitor-firebase analytics $analytics, crashlytics $crashlytics, messaging $messaging" \
-            --body-file "$RUNNER_TEMP/body.md"
-          gh workflow run ci.yml --ref "$branch"
+          export TITLE="chore(deps): follow @capacitor-firebase analytics $analytics, crashlytics $crashlytics, messaging $messaging"
+          if gh pr create --base develop --head "$branch" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"; then
+            exit 0
+          fi
+          # No pull request (the repository may not let Actions create one): say so in an issue instead of passing quietly
+          if [ "$(gh issue list --state all --limit 200 --json title -q 'map(select(.title == env.TITLE)) | length')" = "0" ]; then
+            {
+              echo "The branch \`$branch\` was pushed, but this workflow could not open its pull request."
+              echo "Open it here: https://github.com/$GITHUB_REPOSITORY/compare/develop...$branch?expand=1"
+              echo
+              head -c 55000 "$RUNNER_TEMP/body.md"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/issue.md"
+          fi

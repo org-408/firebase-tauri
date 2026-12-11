@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "Tauri", path: "../.tauri/tauri-api"),
-        // The same Firebase iOS SDK as @capacitor-firebase/analytics 8.6.0. FirebaseAnalytics includes IDFA support, as the
+        // The same Firebase iOS SDK as @capacitor-firebase/analytics 8.7.0. FirebaseAnalytics includes IDFA support, as the
         // Capacitor plugin's default does (docs/TECH-NOTES.md, "Advertising ID").
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", .upToNextMajor(from: "12.7.0")),
     ],

@@ -33,6 +33,11 @@ class PluginCall {
         return data.has(name) && !data.isNull(name);
     }
 
+    /** The raw JSON value (Integer, Long, Double, Boolean, String...) */
+    public Object get(String name) {
+        return data.opt(name);
+    }
+
     public String getString(String name) {
         return getString(name, null);
     }

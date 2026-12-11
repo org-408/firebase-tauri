@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/crashlytics 8.6.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/crashlytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.crashlytics;
 
@@ -17,6 +17,7 @@ public class FirebaseCrashlyticsPlugin extends Plugin {
     public static final String ERROR_MESSAGE_MISSING = "message must be provided.";
     public static final String ERROR_KEY_MISSING = "key must be provided.";
     public static final String ERROR_VALUE_MISSING = "value must be provided.";
+    public static final String ERROR_VALUE_INVALID = "value is invalid.";
     public static final String ERROR_USERID_MISSING = "userId must be provided.";
     public static final String ERROR_ENABLED_MISSING = "enabled must be provided.";
     private FirebaseCrashlytics implementation;
