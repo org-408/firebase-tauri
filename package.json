@@ -23,7 +23,7 @@
     "@capacitor-firebase/analytics": "8.7.0",
     "@capacitor-firebase/crashlytics": "8.7.0",
     "@capacitor-firebase/messaging": "8.7.0",
-    "@capacitor/core": "^8.0.0",
+    "@capacitor/core": "^8.6.3",
     "@tauri-apps/api": "^2.13.0",
     "@types/node": "^24.10.1",
     "firebase": "^12.6.0",
