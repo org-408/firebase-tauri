@@ -18,8 +18,10 @@ here is written down.
 - `vX.Y.Z`; `v0.x.y` until the API is considered stable. Breaking changes bump x, fixes and additions bump y.
 - One version for everything: `Cargo.toml` (`workspace.package.version`), the root `package.json`, and the
   `crates/*/package.json` (and the example app's pins of them). The `apiParity` test checks they agree.
-- When a change that raises the version reaches `develop`, `.github/workflows/auto-tag.yml` tags the merge commit
-  `v<version>` (annotated).
+- When a change that raises the version reaches `develop`, the session that merged it runs `scripts/tag.sh` on this
+  machine: it tags the head of `origin/develop` (the merge commit) `v<version>` (annotated), and stops if the versions
+  disagree. `.github/workflows/auto-tag.yml` did this until 2026-12-16; GitHub Actions is no longer used (its metered
+  billing was stopped), and the file is kept but no longer runs on push.
 
 ## 3. Publishing (not done yet)
 
@@ -48,12 +50,14 @@ here is written down.
 Upstream is `capawesome-team/capacitor-firebase`; the ported packages are `@capacitor-firebase/analytics`,
 `crashlytics` and `messaging`, pinned exactly in the root `package.json`.
 
-1. `.github/workflows/follow-upstream.yml` (daily, or by hand) runs `scripts/sync-upstream.mjs`. When a release is newer
-   it opens a PR that moves the pins and the Firebase iOS and Android SDK versions (read from the new release's
-   `Package.swift` and `build.gradle`), puts the upstream source diff in the PR body, and starts CI with
-   `gh workflow run ci.yml --ref <branch>`. A PR opened with `GITHUB_TOKEN` does not trigger CI by itself, but a
-   `workflow_dispatch` run does, and its checks show on the PR. When the PR cannot be created (this repository does not let
-   Actions create pull requests), the workflow opens an issue with the same title and a link to open it by hand.
+1. Every day at 9:00 JST, org-408/writer-server (`apps/web/lib/upstream-follow.ts`, with the org-408-dep-keeper GitHub
+   App) checks out `develop` and runs `scripts/follow-upstream.sh`, which runs `scripts/sync-upstream.mjs`. When a
+   release is newer it pushes a branch that moves the pins and the Firebase iOS and Android SDK versions (read from the
+   new release's `Package.swift` and `build.gradle`) and opens a PR with the upstream source diff in its body
+   (`scripts/open-upstream-pr.mjs`). When the PR cannot be created, it opens an issue with the same title and a link to
+   open it by hand. No CI runs on the PR: run the local CI (`/ci-local`) on its branch before merging. Run it by hand with
+   `scripts/follow-upstream.sh` (`--check` says what it would push and open, and does neither). Until 2026-12-16 this
+   was `.github/workflows/follow-upstream.yml` (kept, but no longer scheduled).
 2. If a method was added or removed upstream, `apiParity` fails. Port it: copy `definitions.ts`, add the command on every
    layer (`build.rs`, `src/commands.rs`, `guest-js/commands.ts`, `permissions/default.toml`, Swift, Java), then bump the
    version.

@@ -182,9 +182,9 @@ If one of these bites you, please open an issue.
 
 ## Following upstream
 
-`@capacitor-firebase/*` and the Firebase SDK versions they use are pinned exactly. `.github/workflows/follow-upstream.yml`
-runs daily, and when a release is out opens a pull request that bumps the pins and the native SDK versions, carries the
-upstream source diff in its body and starts CI. The `apiParity` test fails if a method was added or removed upstream until
+`@capacitor-firebase/*` and the Firebase SDK versions they use are pinned exactly. `scripts/follow-upstream.sh` runs
+daily (org-408/writer-server runs it), and when a release is out opens a pull request that bumps the pins and the native
+SDK versions and carries the upstream source diff in its body. The `apiParity` test fails if a method was added or removed upstream until
 it is ported. See [docs/WORKFLOW.md §6](docs/WORKFLOW.md).
 
 ## Development
