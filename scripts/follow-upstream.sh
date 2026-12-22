@@ -18,7 +18,7 @@ fi
 
 root="$(git rev-parse --show-toplevel)"
 cd "${root}"
-git fetch -q origin "${BRANCH}"
+git fetch -q origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
 work="$(mktemp -d)"
 cleanup() {
   cd "${root}"
