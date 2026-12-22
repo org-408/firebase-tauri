@@ -75,10 +75,12 @@ for (const p of packages) {
   const swift = /firebase-ios-sdk\.git", \.upToNextMajor\(from: "([\d.]+)"\)/.exec(
     readFileSync(join(upstream, 'Package.swift'), 'utf8'),
   )?.[1];
-  const gradleLine = readFileSync(join(upstream, 'android/build.gradle'), 'utf8')
-    .split('\n')
-    .find((l) => l.includes(`${p.gradle} =`));
-  const android = /: '([\d.]+)'/.exec(gradleLine ?? '')?.[1];
+  // The Android SDK version: up to 8.x a `<gradle> = … : '<version>'` default, from 9.0.0 written in the dependency itself
+  const gradle = readFileSync(join(upstream, 'android/build.gradle'), 'utf8');
+  const gradleLine = gradle.split('\n').find((l) => l.includes(`${p.gradle} =`));
+  const android =
+    /: '([\d.]+)'/.exec(gradleLine ?? '')?.[1] ??
+    new RegExp(`com\\.google\\.firebase:${p.artifact}:([\\d.]+)['"]`).exec(gradle)?.[1];
   if (!swift || !android) throw new Error(`cannot read the Firebase SDK versions of ${name}@${target}`);
 
   const swiftFile = `${crate}/ios/Package.swift`;
@@ -112,7 +114,8 @@ for (const p of packages) {
     }
     // The sources the Swift, Java and TypeScript here are ported from
     let diff = '';
-    for (const dir of ['ios/Plugin', 'android/src/main', 'dist/esm']) {
+    // ios as a whole: the Swift sources moved from ios/Plugin to ios/Sources in 9.0.0
+    for (const dir of ['ios', 'android/src/main', 'dist/esm']) {
       try {
         sh('diff', ['-ru', join(before, dir), join(upstream, dir)]);
       } catch (e) {
