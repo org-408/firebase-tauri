@@ -1,12 +1,9 @@
 name: Auto tag
 
-# When a change that raises the version (Cargo.toml's workspace.package.version and the package.json files) reaches
-# develop, tag that merge commit `v<version>` (annotated). Nothing happens if the tag exists. Run it by hand to tag
-# another commit.
+# Not used from 2026-12-16 (GitHub Actions' metered billing was stopped): tag with scripts/tag.sh (docs/WORKFLOW.md §2).
+# The file is kept, but no longer runs on push (whether to bring it back is not decided).
+# It was: when a change that raises the version reaches develop, tag that merge commit `v<version>` (annotated).
 on:
-  push:
-    branches: [develop]
-    paths: ['Cargo.toml', 'package.json', 'crates/*/package.json']
   workflow_dispatch:
     inputs:
       sha:

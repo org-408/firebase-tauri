@@ -7,9 +7,10 @@ name: Follow upstream
 # The pull request body carries the upstream source diff, which the Swift, Java and TypeScript here must follow
 # (docs/WORKFLOW.md §6). It starts CI itself: a pull request opened with GITHUB_TOKEN does not trigger CI, but a
 # workflow_dispatch run does, and its checks attach to the branch's head commit.
+#
+# Not used from 2026-12-16 (GitHub Actions' metered billing was stopped): writer-server runs scripts/follow-upstream.sh
+# every day instead (docs/WORKFLOW.md §6). The file is kept, but no longer scheduled.
 on:
-  schedule:
-    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
