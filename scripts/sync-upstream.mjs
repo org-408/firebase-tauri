@@ -62,6 +62,7 @@ const workspace = JSON.parse(read('package.json'));
 const summary = [];
 let apiChanged = false;
 let changed = false;
+const raised = new Set(); // peers already raised (the three plugins share them)
 
 for (const p of packages) {
   const name = `@capacitor-firebase/${p.key}`;
@@ -128,6 +129,26 @@ for (const p of packages) {
         : '  - no native or TypeScript source change',
     );
     if (!check) workspace.devDependencies[name] = latest;
+    // The reference's own peers (@capacitor/core, firebase) move with its major: raise ours, or the lock cannot resolve
+    const peers = JSON.parse(readFileSync(join(upstream, 'package.json'), 'utf8')).peerDependencies ?? {};
+    for (const [dep, range] of Object.entries(peers)) {
+      const ours = workspace.devDependencies[dep];
+      const need = /(\d+(?:\.\d+){0,2})/.exec(range)?.[1];
+      const major = (v) => Number(/(\d+)/.exec(v ?? '')?.[1]);
+      if (ours && need && !raised.has(dep) && major(ours) < major(need)) {
+        raised.add(dep);
+        summary.push(`- ${dep}: ${ours} → ^${need} (peer of ${name}@${latest})`);
+        if (!check) workspace.devDependencies[dep] = `^${need}`;
+      }
+      // The port's own peer on it (firebase on the web) follows the reference's, as the API does
+      const own = JSON.parse(read(`${crate}/package.json`));
+      const ownRange = own.peerDependencies?.[dep];
+      if (ownRange && need && major(ownRange) < major(need)) {
+        summary.push(`- ${crate}/package.json peer ${dep}: ${ownRange} → ^${need}`);
+        own.peerDependencies[dep] = `^${need}`;
+        if (!check) write(`${crate}/package.json`, JSON.stringify(own, null, 2) + '\n');
+      }
+    }
   }
 }
 
