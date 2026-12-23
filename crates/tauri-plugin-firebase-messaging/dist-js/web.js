@@ -1,9 +1,11 @@
-// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import { WebPlugin } from './web-plugin.js';
-import { deleteToken, getMessaging, getToken, isSupported as isSupportedInWeb, onMessage } from 'firebase/messaging';
+import { deleteToken, getMessaging, getToken, isSupported as isSupportedInWeb, onMessage, onRegistered, onUnregistered, register, unregister, } from 'firebase/messaging';
 export class FirebaseMessagingWeb extends WebPlugin {
     static notificationReceivedEvent = 'notificationReceived';
+    static registeredEvent = 'registered';
+    static unregisteredEvent = 'unregistered';
     constructor() {
         super();
         isSupportedInWeb().then((supported) => {
@@ -31,9 +33,29 @@ export class FirebaseMessagingWeb extends WebPlugin {
         const receive = this.convertNotificationPermissionToPermissionState(notificationPermission);
         return { receive };
     }
+    async isAvailable() {
+        const isAvailable = await isSupportedInWeb();
+        return {
+            isAvailable,
+        };
+    }
     async isSupported() {
         const isSupported = await isSupportedInWeb();
         return { isSupported };
+    }
+    async register(options) {
+        const messaging = getMessaging();
+        // The SDK rejects `register()` if no `onRegistered` handler is set.
+        this.subscribeToRegistrationEvents(messaging);
+        await register(messaging, {
+            vapidKey: options?.vapidKey,
+            serviceWorkerRegistration: options?.serviceWorkerRegistration,
+        });
+    }
+    async unregister() {
+        const messaging = getMessaging();
+        this.subscribeToRegistrationEvents(messaging);
+        await unregister(messaging);
     }
     async getToken(options) {
         const messaging = getMessaging();
@@ -56,6 +78,9 @@ export class FirebaseMessagingWeb extends WebPlugin {
     async removeAllDeliveredNotifications() {
         this.throwUnimplementedError();
     }
+    async completeNotification(_options) {
+        this.throwUnimplementedError();
+    }
     async subscribeToTopic(_options) {
         this.throwUnimplementedError();
     }
@@ -70,6 +95,18 @@ export class FirebaseMessagingWeb extends WebPlugin {
     }
     async listChannels() {
         this.throwUnimplementedError();
+    }
+    handleRegistered(installationId) {
+        const event = {
+            installationId,
+        };
+        this.notifyListeners(FirebaseMessagingWeb.registeredEvent, event, true);
+    }
+    handleUnregistered(installationId) {
+        const event = {
+            installationId,
+        };
+        this.notifyListeners(FirebaseMessagingWeb.unregisteredEvent, event, true);
     }
     handleNotificationReceived(messagePayload) {
         const notification = this.createNotificationResult(messagePayload);
@@ -96,6 +133,10 @@ export class FirebaseMessagingWeb extends WebPlugin {
                 break;
         }
         return state;
+    }
+    subscribeToRegistrationEvents(messaging) {
+        onRegistered(messaging, (installationId) => this.handleRegistered(installationId));
+        onUnregistered(messaging, (installationId) => this.handleUnregistered(installationId));
     }
     throwUnimplementedError() {
         throw this.unimplemented('Not implemented on web.');

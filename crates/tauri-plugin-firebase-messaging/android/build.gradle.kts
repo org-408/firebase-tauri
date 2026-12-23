@@ -29,6 +29,6 @@ kotlin {
 dependencies {
     implementation(project(":tauri-android"))
     implementation("androidx.appcompat:appcompat:1.7.1")
-    // The same Firebase Android SDK version as @capacitor-firebase/messaging 8.7.0
+    // The same Firebase Android SDK version as @capacitor-firebase/messaging 9.0.0
     implementation("com.google.firebase:firebase-messaging:26.0.3")
 }

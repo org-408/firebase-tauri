@@ -1,10 +1,10 @@
-// Derived from @capacitor-firebase/crashlytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/crashlytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import WebKit
 import Tauri
 
-// @capacitor-firebase/crashlytics: ios/Plugin/FirebaseCrashlyticsPlugin.swift
+// @capacitor-firebase/crashlytics: ios/Sources/FirebaseCrashlyticsPlugin/FirebaseCrashlyticsPlugin.swift
 //
 // The same plugin on Tauri: Capacitor's call is Tauri's `Invoke` wrapped in `PluginCall` (PluginCall.swift). Everything
 // else is the Capacitor plugin's.
@@ -13,6 +13,7 @@ public class FirebaseCrashlyticsPlugin: Plugin {
     public let errorMessageMissing = "message must be provided."
     public let errorKeyMissing = "key must be provided."
     public let errorValueMissing = "value must be provided."
+    public let errorValueInvalid = "value is invalid."
     public let errorUserIdMissing = "userId must be provided."
     public let errorEnabledMissing = "enabled must be provided."
     private var implementation: FirebaseCrashlytics?
@@ -43,7 +44,10 @@ public class FirebaseCrashlyticsPlugin: Plugin {
             return
         }
         let type = call.getString("type") ?? "string"
-        implementation?.setCustomKey(key, type, call)
+        if implementation?.setCustomKey(key, type, call) == false {
+            call.reject(errorValueInvalid)
+            return
+        }
         call.resolve()
     }
 

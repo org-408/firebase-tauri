@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.messaging;
 
@@ -40,6 +40,8 @@ public class FirebaseMessagingPlugin extends Plugin {
 
     public static final String TAG = "FirebaseMessaging";
     public static final String TOKEN_RECEIVED_EVENT = "tokenReceived";
+    public static final String REGISTERED_EVENT = "registered";
+    public static final String UNREGISTERED_EVENT = "unregistered";
     public static final String NOTIFICATION_RECEIVED_EVENT = "notificationReceived";
     public static final String NOTIFICATION_ACTION_PERFORMED_EVENT = "notificationActionPerformed";
     public static final String ERROR_NOTIFICATIONS_INVALID = "The provided notifications are invalid.";
@@ -49,6 +51,7 @@ public class FirebaseMessagingPlugin extends Plugin {
     public static final String ERROR_ID_OR_NAME_MISSING = "id and name must be provided.";
     // The service (a different class, started by Android) reaches the plugin through this, as Capacitor's staticBridge
     public static FirebaseMessagingPlugin instance = null;
+    public static String lastInstallationId = null;
     public static String lastToken = null;
     private static final List<RemoteMessage> pendingRemoteMessages = new ArrayList<>();
     // The notification whose tap was reported last: the launch intent is still there after the activity is recreated
@@ -75,6 +78,11 @@ public class FirebaseMessagingPlugin extends Plugin {
                 handleNotificationReceived(remoteMessage);
             }
             pendingRemoteMessages.clear();
+        }
+
+        if (lastInstallationId != null) {
+            handleRegistered(lastInstallationId);
+            lastInstallationId = null;
         }
 
         if (lastToken != null) {
@@ -136,6 +144,24 @@ public class FirebaseMessagingPlugin extends Plugin {
         }
     }
 
+    public static void onRegistered(@NonNull String installationId) {
+        FirebaseMessagingPlugin plugin = FirebaseMessagingPlugin.instance;
+        if (plugin != null) {
+            plugin.handleRegistered(installationId);
+        } else {
+            lastInstallationId = installationId;
+        }
+    }
+
+    public static void onUnregistered(@NonNull String installationId) {
+        FirebaseMessagingPlugin plugin = FirebaseMessagingPlugin.instance;
+        if (plugin != null) {
+            plugin.handleUnregistered(installationId);
+        } else if (installationId.equals(lastInstallationId)) {
+            lastInstallationId = null;
+        }
+    }
+
     public static void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
         synchronized (pendingRemoteMessages) {
             FirebaseMessagingPlugin plugin = FirebaseMessagingPlugin.instance;
@@ -186,6 +212,61 @@ public class FirebaseMessagingPlugin extends Plugin {
     }
 
     @Command
+    public void isAvailable(Invoke invoke) {
+        PluginCall call = new PluginCall(invoke);
+        try {
+            JSObject result = new JSObject();
+            result.put("isAvailable", implementation.isAvailable());
+            call.resolve(result);
+        } catch (Exception exception) {
+            Log.e(TAG, exception.getMessage(), exception);
+            call.reject(exception.getMessage());
+        }
+    }
+
+    @Command
+    public void completeNotification(Invoke invoke) {
+        new PluginCall(invoke).unimplemented("This method is not implemented on this platform.");
+    }
+
+    @Command
+    public void register(Invoke invoke) {
+        PluginCall call = new PluginCall(invoke);
+        try {
+            implementation.register(emptyResultCallback(call));
+        } catch (Exception exception) {
+            Log.e(TAG, exception.getMessage(), exception);
+            call.reject(exception.getMessage());
+        }
+    }
+
+    @Command
+    public void unregister(Invoke invoke) {
+        PluginCall call = new PluginCall(invoke);
+        try {
+            implementation.unregister(emptyResultCallback(call));
+        } catch (Exception exception) {
+            Log.e(TAG, exception.getMessage(), exception);
+            call.reject(exception.getMessage());
+        }
+    }
+
+    private EmptyResultCallback emptyResultCallback(PluginCall call) {
+        return new EmptyResultCallback() {
+            @Override
+            public void success() {
+                call.resolve();
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                Log.e(TAG, exception.getMessage(), exception);
+                call.reject(exception.getMessage());
+            }
+        };
+    }
+
+    @Command
     public void getToken(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
         try {
@@ -214,8 +295,7 @@ public class FirebaseMessagingPlugin extends Plugin {
     public void deleteToken(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
         try {
-            implementation.deleteToken();
-            call.resolve();
+            implementation.deleteToken(emptyResultCallback(call));
         } catch (Exception exception) {
             Log.e(TAG, exception.getMessage(), exception);
             call.reject(exception.getMessage());
@@ -301,8 +381,7 @@ public class FirebaseMessagingPlugin extends Plugin {
                 call.reject(ERROR_TOPIC_MISSING);
                 return;
             }
-            implementation.subscribeToTopic(topic);
-            call.resolve();
+            implementation.subscribeToTopic(topic, emptyResultCallback(call));
         } catch (Exception exception) {
             Log.e(TAG, exception.getMessage(), exception);
             call.reject(exception.getMessage());
@@ -318,8 +397,7 @@ public class FirebaseMessagingPlugin extends Plugin {
                 call.reject(ERROR_TOPIC_MISSING);
                 return;
             }
-            implementation.unsubscribeFromTopic(topic);
-            call.resolve();
+            implementation.unsubscribeFromTopic(topic, emptyResultCallback(call));
         } catch (Exception exception) {
             Log.e(TAG, exception.getMessage(), exception);
             call.reject(exception.getMessage());
@@ -331,7 +409,7 @@ public class FirebaseMessagingPlugin extends Plugin {
         PluginCall call = new PluginCall(invoke);
         try {
             if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
-                call.unavailable();
+                call.unavailable("This method is not available on this device.");
                 return;
             }
             NotificationChannel notificationChannel = FirebaseMessagingHelper.createNotificationChannelFromPluginCall(
@@ -355,7 +433,7 @@ public class FirebaseMessagingPlugin extends Plugin {
         PluginCall call = new PluginCall(invoke);
         try {
             if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
-                call.unavailable();
+                call.unavailable("This method is not available on this device.");
                 return;
             }
             String id = call.getString("id");
@@ -377,7 +455,7 @@ public class FirebaseMessagingPlugin extends Plugin {
         PluginCall call = new PluginCall(invoke);
         try {
             if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
-                call.unavailable();
+                call.unavailable("This method is not available on this device.");
                 return;
             }
             List<NotificationChannel> notificationChannels = implementation.getNotificationChannels();
@@ -434,6 +512,18 @@ public class FirebaseMessagingPlugin extends Plugin {
                 retained.add(data);
             }
         }
+    }
+
+    private void handleRegistered(@NonNull String installationId) {
+        JSObject result = new JSObject();
+        result.put("installationId", installationId);
+        notifyListeners(REGISTERED_EVENT, result, true);
+    }
+
+    private void handleUnregistered(@NonNull String installationId) {
+        JSObject result = new JSObject();
+        result.put("installationId", installationId);
+        notifyListeners(UNREGISTERED_EVENT, result, true);
     }
 
     private void handleTokenReceived(@NonNull String token) {

@@ -1,35 +1,16 @@
-// Derived from @capacitor-firebase/analytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/analytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import { WebPlugin } from './web-plugin.js';
 import { getAnalytics, logEvent, setAnalyticsCollectionEnabled, setConsent, setUserId, setUserProperties, } from 'firebase/analytics';
-import { ConsentStatus, ConsentType } from './definitions.js';
+import { ConsentStatus } from './definitions.js';
 export class FirebaseAnalyticsWeb extends WebPlugin {
+    static errorConsentStatusInvalid = 'The consent status must be GRANTED or DENIED.';
+    static errorConsentTypeMissing = 'At least one consent type must be provided.';
     async getAppInstanceId() {
         throw this.unimplemented('Not implemented on web.');
     }
     async setConsent(options) {
-        const status = options.status === ConsentStatus.Granted ? 'granted' : 'denied';
-        const consentSettings = {};
-        switch (options.type) {
-            case ConsentType.AdPersonalization:
-                consentSettings.ad_personalization = status;
-                break;
-            case ConsentType.AdStorage:
-                consentSettings.ad_storage = status;
-                break;
-            case ConsentType.AdUserData:
-                consentSettings.ad_user_data = status;
-                break;
-            case ConsentType.AnalyticsStorage:
-                consentSettings.analytics_storage = status;
-                break;
-            case ConsentType.FunctionalityStorage:
-                consentSettings.functionality_storage = status;
-                break;
-            case ConsentType.PersonalizationStorage:
-                consentSettings.personalization_storage = status;
-                break;
-        }
+        const consentSettings = this.createConsentSettings(options);
         setConsent(consentSettings);
     }
     async setUserId(options) {
@@ -83,5 +64,31 @@ export class FirebaseAnalyticsWeb extends WebPlugin {
     }
     async initiateOnDeviceConversionMeasurementWithHashedPhoneNumber(_options) {
         throw this.unimplemented('Not implemented on web.');
+    }
+    createConsentSettings(options) {
+        const consentStatusesBySdkKey = {
+            ad_personalization: options.adPersonalization,
+            ad_storage: options.adStorage,
+            ad_user_data: options.adUserData,
+            analytics_storage: options.analyticsStorage,
+            functionality_storage: options.functionalityStorage,
+            personalization_storage: options.personalizationStorage,
+            security_storage: options.securityStorage,
+        };
+        if (Object.values(consentStatusesBySdkKey).every((status) => status === undefined)) {
+            throw new Error(FirebaseAnalyticsWeb.errorConsentTypeMissing);
+        }
+        const consentSettings = {};
+        for (const [consentType, consentStatus] of Object.entries(consentStatusesBySdkKey)) {
+            if (consentStatus === undefined) {
+                continue;
+            }
+            if (consentStatus !== ConsentStatus.Granted && consentStatus !== ConsentStatus.Denied) {
+                throw new Error(FirebaseAnalyticsWeb.errorConsentStatusInvalid);
+            }
+            consentSettings[consentType] =
+                consentStatus === ConsentStatus.Granted ? 'granted' : 'denied';
+        }
+        return consentSettings;
     }
 }

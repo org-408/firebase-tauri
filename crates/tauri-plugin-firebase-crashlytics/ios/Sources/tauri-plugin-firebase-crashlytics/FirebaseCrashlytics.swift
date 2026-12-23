@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/crashlytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/crashlytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import FirebaseCore
@@ -19,24 +19,33 @@ import FirebaseCrashlytics
         fatalError(message)
     }
 
-    func setCustomKey(_ key: String, _ type: String, _ call: PluginCall) {
-        switch type {
-        case "string":
-            Crashlytics.crashlytics().setCustomValue(call.getString("value") as Any, forKey: key)
-        case "int":
-            Crashlytics.crashlytics().setCustomValue(call.getInt("value") as Any, forKey: key)
-        case "boolean":
-            Crashlytics.crashlytics().setCustomValue(call.getBool("value") as Any, forKey: key)
-        case "long":
-            Crashlytics.crashlytics().setCustomValue(call.getInt("value") as Any, forKey: key)
-        case "double":
-            Crashlytics.crashlytics().setCustomValue(call.getDouble("value") as Any, forKey: key)
-        case "float":
-            Crashlytics.crashlytics().setCustomValue(call.getFloat("value") as Any, forKey: key)
-
-        default:
-            Crashlytics.crashlytics().setCustomValue(call.getString("value") as Any, forKey: key)
+    /// Sets the custom key. Returns false when the value does not have the given type (nothing is set then).
+    func setCustomKey(_ key: String, _ type: String, _ call: PluginCall) -> Bool {
+        guard let rawValue = call.options["value"], !(rawValue is NSNull) else {
+            return false
         }
+        let typedValue: Any?
+        switch type {
+        case "long":
+            typedValue = call.getInt("value")
+        case "int":
+            typedValue = call.getInt("value").flatMap { Int32(exactly: $0) }.map { Int($0) }
+        case "boolean":
+            typedValue = call.getBool("value")
+        case "float":
+            typedValue = call.getFloat("value")
+        case "double":
+            typedValue = call.getDouble("value")
+        default:
+            typedValue = call.getString("value")
+        }
+        // NEVER use "value is Bool" here. It is also true for the numbers 0 and 1.
+        let isBoolean = CFGetTypeID(rawValue as CFTypeRef) == CFBooleanGetTypeID()
+        guard let value = typedValue, isBoolean == (type == "boolean") else {
+            return false
+        }
+        Crashlytics.crashlytics().setCustomValue(value, forKey: key)
+        return true
     }
 
     @objc func log(_ message: String) {

@@ -1,12 +1,13 @@
-// Derived from @capacitor-firebase/analytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/analytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import WebKit
 import Tauri
 
 import FirebaseCore
+import FirebaseAnalytics
 
-// @capacitor-firebase/analytics: ios/Plugin/FirebaseAnalyticsPlugin.swift
+// @capacitor-firebase/analytics: ios/Sources/FirebaseAnalyticsPlugin/FirebaseAnalyticsPlugin.swift
 //
 // The same plugin on Tauri: Capacitor's call is Tauri's `Invoke` wrapped in `PluginCall` (PluginCall.swift). Everything
 // else is the Capacitor plugin's.
@@ -17,8 +18,8 @@ public class FirebaseAnalyticsPlugin: Plugin {
     public let errorValueMissing = "value must be provided."
     public let errorNameMissing = "name must be provided."
     public let errorEnabledMissing = "enabled must be provided."
-    public let errorConsentTypeMissing = "consentType must be provided."
-    public let errorConsentStatusMissing = "consentStatus must be provided."
+    public let errorConsentTypeMissing = "At least one consent type must be provided."
+    public let errorConsentStatusInvalid = "The consent status must be GRANTED or DENIED."
     public let errorTransactionIdMissing = "transactionId must be provided."
     public let errorInvalidTransactionId = "transactionId is not a valid numeric identifier."
     public let errorTransactionNotFound = "Transaction not found."
@@ -46,15 +47,31 @@ public class FirebaseAnalyticsPlugin: Plugin {
 
     @objc public func setConsent(_ invoke: Invoke) {
         let call = PluginCall(invoke)
-        guard let consentType = FirebaseAnalyticsHelper.mapStringToConsentType(call.getString("type")) else {
+        let consentTypesByOptionName: [String: ConsentType?] = [
+            "adPersonalization": ConsentType.adPersonalization,
+            "adStorage": ConsentType.adStorage,
+            "adUserData": ConsentType.adUserData,
+            "analyticsStorage": ConsentType.analyticsStorage,
+            // The iOS SDK has no such consent types. They are checked, but not passed on.
+            "functionalityStorage": nil,
+            "personalizationStorage": nil,
+            "securityStorage": nil
+        ]
+        guard consentTypesByOptionName.keys.contains(where: { call.has($0) }) else {
             call.reject(errorConsentTypeMissing)
             return
         }
-        guard let consentStatus = FirebaseAnalyticsHelper.mapStringToConsentStatus(call.getString("status")) else {
-            call.reject(errorConsentStatusMissing)
-            return
+        var consentSettings = [ConsentType: ConsentStatus]()
+        for (key, consentType) in consentTypesByOptionName where call.has(key) {
+            guard let consentStatus = FirebaseAnalyticsHelper.mapStringToConsentStatus(call.getString(key)) else {
+                call.reject(errorConsentStatusInvalid)
+                return
+            }
+            if let consentType = consentType {
+                consentSettings[consentType] = consentStatus
+            }
         }
-        implementation?.setConsent(consentType: consentType, consentStatus: consentStatus)
+        implementation?.setConsent(consentSettings)
         call.resolve()
     }
 
@@ -114,7 +131,7 @@ public class FirebaseAnalyticsPlugin: Plugin {
 
     @objc public func isEnabled(_ invoke: Invoke) {
         let call = PluginCall(invoke)
-        call.unimplemented("Not implemented on iOS.")
+        call.unimplemented("This method is not implemented on this platform.")
     }
 
     @objc public func resetAnalyticsData(_ invoke: Invoke) {

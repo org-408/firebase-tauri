@@ -76,7 +76,8 @@ describe('FirebaseCrashlytics', () => {
       message: 'Not implemented on web.',
       code: 'UNIMPLEMENTED',
     });
-  });
+    // Loading the web stand-in imports `firebase/crashlytics`, which takes a few seconds the first time
+  }, 30_000);
 });
 
 describe('FirebaseMessaging', () => {

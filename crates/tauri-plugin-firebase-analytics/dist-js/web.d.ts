@@ -1,6 +1,8 @@
 import { WebPlugin } from './web-plugin.js';
 import type { FirebaseAnalyticsPlugin, GetAppInstanceIdResult, InitiateOnDeviceConversionMeasurementWithEmailAddressOptions, InitiateOnDeviceConversionMeasurementWithPhoneNumberOptions, InitiateOnDeviceConversionMeasurementWithHashedEmailAddressOptions, InitiateOnDeviceConversionMeasurementWithHashedPhoneNumberOptions, IsEnabledResult, LogEventOptions, LogTransactionOptions, SetConsentOptions, SetCurrentScreenOptions, SetEnabledOptions, SetSessionTimeoutDurationOptions, SetUserIdOptions, SetUserPropertyOptions } from './definitions.js';
 export declare class FirebaseAnalyticsWeb extends WebPlugin implements FirebaseAnalyticsPlugin {
+    static readonly errorConsentStatusInvalid = "The consent status must be GRANTED or DENIED.";
+    static readonly errorConsentTypeMissing = "At least one consent type must be provided.";
     getAppInstanceId(): Promise<GetAppInstanceIdResult>;
     setConsent(options: SetConsentOptions): Promise<void>;
     setUserId(options: SetUserIdOptions): Promise<void>;
@@ -16,4 +18,5 @@ export declare class FirebaseAnalyticsWeb extends WebPlugin implements FirebaseA
     initiateOnDeviceConversionMeasurementWithPhoneNumber(_options: InitiateOnDeviceConversionMeasurementWithPhoneNumberOptions): Promise<void>;
     initiateOnDeviceConversionMeasurementWithHashedEmailAddress(_options: InitiateOnDeviceConversionMeasurementWithHashedEmailAddressOptions): Promise<void>;
     initiateOnDeviceConversionMeasurementWithHashedPhoneNumber(_options: InitiateOnDeviceConversionMeasurementWithHashedPhoneNumberOptions): Promise<void>;
+    private createConsentSettings;
 }

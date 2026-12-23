@@ -1,6 +1,9 @@
-// Derived from @capacitor-firebase/crashlytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/crashlytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import { WebPlugin } from './web-plugin.js';
+// The Crashlytics Web SDK is in preview. With a namespace import, the build
+// of an app keeps working if Firebase removes one of the functions.
+import * as firebaseCrashlytics from 'firebase/crashlytics';
 
 import type {
   DidCrashOnPreviousExecutionResult,
@@ -8,6 +11,7 @@ import type {
   IsEnabledResult,
   LogOptions,
   RecordExceptionOptions,
+  StackFrame,
   SetCustomKeyOptions,
   SetEnabledOptions,
   SetUserIdOptions,
@@ -26,8 +30,8 @@ export class FirebaseCrashlyticsWeb extends WebPlugin implements FirebaseCrashly
     throw this.unimplemented('Not implemented on web.');
   }
 
-  public async log(_options: LogOptions): Promise<void> {
-    throw this.unimplemented('Not implemented on web.');
+  public async log(options: LogOptions): Promise<void> {
+    firebaseCrashlytics.log(firebaseCrashlytics.getCrashlytics(), options.message);
   }
 
   public async setEnabled(_options: SetEnabledOptions): Promise<void> {
@@ -50,7 +54,38 @@ export class FirebaseCrashlyticsWeb extends WebPlugin implements FirebaseCrashly
     throw this.unimplemented('Not implemented on web.');
   }
 
-  public async recordException(_options: RecordExceptionOptions): Promise<void> {
-    throw this.unimplemented('Not implemented on web.');
+  public async recordException(options: RecordExceptionOptions): Promise<void> {
+    firebaseCrashlytics.recordError(
+      firebaseCrashlytics.getCrashlytics(),
+      this.createError(options),
+      this.createAttributes(options.keysAndValues),
+    );
+  }
+
+  private createAttributes(
+    keysAndValues: RecordExceptionOptions['keysAndValues'] = [],
+  ): Record<string, string | number | boolean> {
+    const attributes: Record<string, string | number | boolean> = {};
+    for (const { key, value } of keysAndValues) {
+      attributes[key] = value;
+    }
+    return attributes;
+  }
+
+  private createError({ message, stacktrace }: RecordExceptionOptions): Error {
+    const error = new Error(message);
+    if (stacktrace?.length) {
+      const lines = stacktrace.map((frame) => this.createStackLine(frame));
+      error.stack = [String(error), ...lines].join('\n');
+    }
+    return error;
+  }
+
+  private createStackLine({ functionName, fileName, lineNumber, columnNumber }: StackFrame): string {
+    const location = [fileName ?? '<anonymous>', lineNumber, columnNumber]
+      .filter((part) => part !== undefined)
+      .join(':');
+    // The line has the format of a stack trace of Chrome.
+    return functionName ? `    at ${functionName} (${location})` : `    at ${location}`;
   }
 }

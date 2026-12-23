@@ -44,7 +44,7 @@ const listenerNativeMethods = ['registerEventListener', 'removeEventListener'];
 const packages = [
   { key: 'analytics', Name: 'FirebaseAnalytics', iface: 'FirebaseAnalyticsPlugin', count: 15, listeners: false },
   { key: 'crashlytics', Name: 'FirebaseCrashlytics', iface: 'FirebaseCrashlyticsPlugin', count: 10, listeners: false },
-  { key: 'messaging', Name: 'FirebaseMessaging', iface: 'FirebaseMessagingPlugin', count: 18, listeners: true },
+  { key: 'messaging', Name: 'FirebaseMessaging', iface: 'FirebaseMessagingPlugin', count: 24, listeners: true },
 ] as const;
 
 for (const { key, Name, iface, count, listeners } of packages) {
@@ -135,9 +135,8 @@ describe('versions', () => {
       );
       expect(product).toBeTruthy();
       const gradleFile = read(`node_modules/@capacitor-firebase/${key}/android/build.gradle`);
-      const androidVersion = new RegExp(`'([\\d.]+)'\\n`).exec(
-        gradleFile.split('\n').find((l) => l.includes(`firebase${product.replace('Firebase', '')}Version =`))! + '\n',
-      )![1];
+      // 9.0.0 writes the version inline (`implementation 'com.google.firebase:firebase-analytics:24.0.0'`); 8.x had a variable
+      const androidVersion = new RegExp(`com\\.google\\.firebase:${gradle}:([\\d.]+)'`).exec(gradleFile)![1];
       expect(read(`crates/tauri-plugin-firebase-${key}/android/build.gradle.kts`)).toContain(
         `com.google.firebase:${gradle}:${androidVersion}`,
       );

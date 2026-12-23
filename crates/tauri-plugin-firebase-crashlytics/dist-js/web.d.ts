@@ -4,11 +4,14 @@ export declare class FirebaseCrashlyticsWeb extends WebPlugin implements Firebas
     crash(): Promise<void>;
     setCustomKey(_options: SetCustomKeyOptions): Promise<void>;
     setUserId(_options: SetUserIdOptions): Promise<void>;
-    log(_options: LogOptions): Promise<void>;
+    log(options: LogOptions): Promise<void>;
     setEnabled(_options: SetEnabledOptions): Promise<void>;
     isEnabled(): Promise<IsEnabledResult>;
     didCrashOnPreviousExecution(): Promise<DidCrashOnPreviousExecutionResult>;
     sendUnsentReports(): Promise<void>;
     deleteUnsentReports(): Promise<void>;
-    recordException(_options: RecordExceptionOptions): Promise<void>;
+    recordException(options: RecordExceptionOptions): Promise<void>;
+    private createAttributes;
+    private createError;
+    private createStackLine;
 }

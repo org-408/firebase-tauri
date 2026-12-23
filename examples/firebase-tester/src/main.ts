@@ -4,7 +4,7 @@
 // from the plugin's own code. "firebase" checks call the Firebase SDK and need the app configured with a Firebase TEST
 // project (GoogleService-Info.plist / google-services.json; README). Without it, the firebase checks are skipped.
 import { invoke } from '@tauri-apps/api/core';
-import { ConsentStatus, ConsentType, FirebaseAnalytics } from 'tauri-plugin-firebase-analytics-api';
+import { ConsentStatus, FirebaseAnalytics } from 'tauri-plugin-firebase-analytics-api';
 import { FirebaseCrashlytics } from 'tauri-plugin-firebase-crashlytics-api';
 import { FirebaseMessaging } from 'tauri-plugin-firebase-messaging-api';
 
@@ -97,19 +97,26 @@ async function runAll() {
     'messaging.createChannel',
     'plugin',
     () => FirebaseMessaging.createChannel({} as any),
-    platform === 'ios' ? 'Not implemented on iOS.' : 'id and name must be provided.',
+    platform === 'ios' ? 'This method is not implemented on this platform.' : 'id and name must be provided.',
   );
   await check('messaging.isSupported', 'plugin', () => FirebaseMessaging.isSupported());
+  await check('messaging.isAvailable', 'plugin', () => FirebaseMessaging.isAvailable());
   await check('messaging.addListener / remove', 'plugin', async () => {
     const handle = await FirebaseMessaging.addListener('tokenReceived', (e) => events.push({ tokenReceived: e }));
     await handle.remove();
     return typeof handle.remove;
   });
   await check(
-    'analytics.setConsent without type',
+    'analytics.setConsent without a consent type',
     'plugin',
-    () => FirebaseAnalytics.setConsent({ status: ConsentStatus.Granted } as any),
-    'consentType must be provided.',
+    () => FirebaseAnalytics.setConsent({}),
+    'At least one consent type must be provided.',
+  );
+  await check(
+    'analytics.setConsent with an invalid status',
+    'plugin',
+    () => FirebaseAnalytics.setConsent({ adStorage: 'INVALID' as any }),
+    'The consent status must be GRANTED or DENIED.',
   );
   // firebase checks
   await check('analytics.getAppInstanceId', 'firebase', () => FirebaseAnalytics.getAppInstanceId());
@@ -119,7 +126,7 @@ async function runAll() {
     FirebaseAnalytics.setUserProperty({ key: 'tester', value: '1' }),
   );
   await check('analytics.setConsent', 'firebase', () =>
-    FirebaseAnalytics.setConsent({ type: ConsentType.AnalyticsStorage, status: ConsentStatus.Granted }),
+    FirebaseAnalytics.setConsent({ analyticsStorage: ConsentStatus.Granted }),
   );
   await check('analytics.setCurrentScreen', 'firebase', () =>
     FirebaseAnalytics.setCurrentScreen({ screenName: 'Tester', screenClassOverride: 'TesterView' }),

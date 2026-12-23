@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/crashlytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/crashlytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.crashlytics;
 
@@ -120,7 +120,7 @@ public class FirebaseCrashlyticsPlugin extends Plugin {
     @Command
     public void isEnabled(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     @Command

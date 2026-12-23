@@ -1,23 +1,32 @@
 import { WebPlugin } from './web-plugin.js';
-import type { CreateChannelOptions, DeleteChannelOptions, FirebaseMessagingPlugin, GetDeliveredNotificationsResult, GetTokenOptions, GetTokenResult, IsSupportedResult, ListChannelsResult, PermissionStatus, RemoveDeliveredNotificationsOptions, SubscribeToTopicOptions, UnsubscribeFromTopicOptions } from './definitions.js';
+import type { CompleteNotificationOptions, CreateChannelOptions, DeleteChannelOptions, FirebaseMessagingPlugin, GetDeliveredNotificationsResult, GetTokenOptions, GetTokenResult, IsAvailableResult, IsSupportedResult, ListChannelsResult, PermissionStatus, RegisterOptions, RemoveDeliveredNotificationsOptions, SubscribeToTopicOptions, UnsubscribeFromTopicOptions } from './definitions.js';
 export declare class FirebaseMessagingWeb extends WebPlugin implements FirebaseMessagingPlugin {
     static readonly notificationReceivedEvent = "notificationReceived";
+    static readonly registeredEvent = "registered";
+    static readonly unregisteredEvent = "unregistered";
     constructor();
     checkPermissions(): Promise<PermissionStatus>;
     requestPermissions(): Promise<PermissionStatus>;
+    isAvailable(): Promise<IsAvailableResult>;
     isSupported(): Promise<IsSupportedResult>;
+    register(options?: RegisterOptions): Promise<void>;
+    unregister(): Promise<void>;
     getToken(options?: GetTokenOptions): Promise<GetTokenResult>;
     deleteToken(): Promise<void>;
     getDeliveredNotifications(): Promise<GetDeliveredNotificationsResult>;
     removeDeliveredNotifications(_options: RemoveDeliveredNotificationsOptions): Promise<void>;
     removeAllDeliveredNotifications(): Promise<void>;
+    completeNotification(_options: CompleteNotificationOptions): Promise<void>;
     subscribeToTopic(_options: SubscribeToTopicOptions): Promise<void>;
     unsubscribeFromTopic(_options: UnsubscribeFromTopicOptions): Promise<void>;
     createChannel(_options: CreateChannelOptions): Promise<void>;
     deleteChannel(_options: DeleteChannelOptions): Promise<void>;
     listChannels(): Promise<ListChannelsResult>;
+    private handleRegistered;
+    private handleUnregistered;
     private handleNotificationReceived;
     private createNotificationResult;
     private convertNotificationPermissionToPermissionState;
+    private subscribeToRegistrationEvents;
     private throwUnimplementedError;
 }

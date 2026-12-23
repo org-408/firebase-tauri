@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import Tauri
@@ -19,7 +19,12 @@ class FirebaseMessagingHelper {
     static func createNotificationResult(userInfo: [AnyHashable: Any]?) -> JSObject {
         var result = JSObject()
         result["data"] = userInfoToJSON(userInfo)
+        result["id"] = userInfo.flatMap { getMessageId(userInfo: $0) }
         return result
+    }
+
+    static func getMessageId(userInfo: [AnyHashable: Any]) -> String? {
+        return userInfo["gcm.message_id"] as? String
     }
 
     /// Capacitor's JSTypes.coerceDictionaryToJSObject: the payload as JSON values

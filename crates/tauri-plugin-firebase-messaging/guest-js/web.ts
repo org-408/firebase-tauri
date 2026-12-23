@@ -1,29 +1,47 @@
-// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import { WebPlugin } from './web-plugin.js';
 import type { MessagePayload } from 'firebase/messaging';
-import { deleteToken, getMessaging, getToken, isSupported as isSupportedInWeb, onMessage } from 'firebase/messaging';
+import type { Messaging } from 'firebase/messaging';
+import {
+  deleteToken,
+  getMessaging,
+  getToken,
+  isSupported as isSupportedInWeb,
+  onMessage,
+  onRegistered,
+  onUnregistered,
+  register,
+  unregister,
+} from 'firebase/messaging';
 
 import type {
+  CompleteNotificationOptions,
   CreateChannelOptions,
   DeleteChannelOptions,
   FirebaseMessagingPlugin,
   GetDeliveredNotificationsResult,
   GetTokenOptions,
   GetTokenResult,
+  IsAvailableResult,
   IsSupportedResult,
   ListChannelsResult,
   Notification as MessagingNotification,
   NotificationReceivedEvent,
   PermissionState,
   PermissionStatus,
+  RegisterOptions,
+  RegisteredEvent,
   RemoveDeliveredNotificationsOptions,
   SubscribeToTopicOptions,
+  UnregisteredEvent,
   UnsubscribeFromTopicOptions,
 } from './definitions.js';
 
 export class FirebaseMessagingWeb extends WebPlugin implements FirebaseMessagingPlugin {
   public static readonly notificationReceivedEvent = 'notificationReceived';
+  public static readonly registeredEvent = 'registered';
+  public static readonly unregisteredEvent = 'unregistered';
 
   constructor() {
     super();
@@ -55,9 +73,32 @@ export class FirebaseMessagingWeb extends WebPlugin implements FirebaseMessaging
     return { receive };
   }
 
+  public async isAvailable(): Promise<IsAvailableResult> {
+    const isAvailable = await isSupportedInWeb();
+    return {
+      isAvailable,
+    };
+  }
+
   public async isSupported(): Promise<IsSupportedResult> {
     const isSupported = await isSupportedInWeb();
     return { isSupported };
+  }
+
+  public async register(options?: RegisterOptions): Promise<void> {
+    const messaging = getMessaging();
+    // The SDK rejects `register()` if no `onRegistered` handler is set.
+    this.subscribeToRegistrationEvents(messaging);
+    await register(messaging, {
+      vapidKey: options?.vapidKey,
+      serviceWorkerRegistration: options?.serviceWorkerRegistration,
+    });
+  }
+
+  public async unregister(): Promise<void> {
+    const messaging = getMessaging();
+    this.subscribeToRegistrationEvents(messaging);
+    await unregister(messaging);
   }
 
   public async getToken(options?: GetTokenOptions): Promise<GetTokenResult> {
@@ -86,6 +127,10 @@ export class FirebaseMessagingWeb extends WebPlugin implements FirebaseMessaging
     this.throwUnimplementedError();
   }
 
+  public async completeNotification(_options: CompleteNotificationOptions): Promise<void> {
+    this.throwUnimplementedError();
+  }
+
   public async subscribeToTopic(_options: SubscribeToTopicOptions): Promise<void> {
     this.throwUnimplementedError();
   }
@@ -104,6 +149,20 @@ export class FirebaseMessagingWeb extends WebPlugin implements FirebaseMessaging
 
   public async listChannels(): Promise<ListChannelsResult> {
     this.throwUnimplementedError();
+  }
+
+  private handleRegistered(installationId: string): void {
+    const event: RegisteredEvent = {
+      installationId,
+    };
+    this.notifyListeners(FirebaseMessagingWeb.registeredEvent, event, true);
+  }
+
+  private handleUnregistered(installationId: string): void {
+    const event: UnregisteredEvent = {
+      installationId,
+    };
+    this.notifyListeners(FirebaseMessagingWeb.unregisteredEvent, event, true);
   }
 
   private handleNotificationReceived(messagePayload: MessagePayload): void {
@@ -133,6 +192,11 @@ export class FirebaseMessagingWeb extends WebPlugin implements FirebaseMessaging
         break;
     }
     return state;
+  }
+
+  private subscribeToRegistrationEvents(messaging: Messaging): void {
+    onRegistered(messaging, (installationId) => this.handleRegistered(installationId));
+    onUnregistered(messaging, (installationId) => this.handleUnregistered(installationId));
   }
 
   private throwUnimplementedError(): never {
