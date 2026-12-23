@@ -15,9 +15,9 @@ Status: **v0.1.1, not published to crates.io / npm yet.** Use it from git for no
 
 | Plugin                                                            | Rust crate                           | npm package                              | Port of                              |
 | ----------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- | ------------------------------------ |
-| [Analytics](crates/tauri-plugin-firebase-analytics/README.md)     | `tauri-plugin-firebase-analytics`    | `tauri-plugin-firebase-analytics-api`    | `@capacitor-firebase/analytics` 8.7.0   |
-| [Crashlytics](crates/tauri-plugin-firebase-crashlytics/README.md) | `tauri-plugin-firebase-crashlytics`  | `tauri-plugin-firebase-crashlytics-api`  | `@capacitor-firebase/crashlytics` 8.7.0 |
-| [Messaging](crates/tauri-plugin-firebase-messaging/README.md)     | `tauri-plugin-firebase-messaging`    | `tauri-plugin-firebase-messaging-api`    | `@capacitor-firebase/messaging` 8.7.0   |
+| [Analytics](crates/tauri-plugin-firebase-analytics/README.md)     | `tauri-plugin-firebase-analytics`    | `tauri-plugin-firebase-analytics-api`    | `@capacitor-firebase/analytics` 9.0.0   |
+| [Crashlytics](crates/tauri-plugin-firebase-crashlytics/README.md) | `tauri-plugin-firebase-crashlytics`  | `tauri-plugin-firebase-crashlytics-api`  | `@capacitor-firebase/crashlytics` 9.0.0 |
+| [Messaging](crates/tauri-plugin-firebase-messaging/README.md)     | `tauri-plugin-firebase-messaging`    | `tauri-plugin-firebase-messaging-api`    | `@capacitor-firebase/messaging` 9.0.0   |
 
 This is an independent community project. It is not affiliated with or endorsed by Google, the Tauri Programme or
 Capawesome, and it is not an official Tauri plugin.
@@ -32,7 +32,7 @@ new upstream release can be followed mechanically (see [Following upstream](#fol
 | Platform        | What `FirebaseAnalytics` / `FirebaseCrashlytics` / `FirebaseMessaging` do                                                         |
 | --------------- | ----------------------------------------------------------------------------------------------------------- |
 | iOS, Android    | Call the Firebase native SDKs, as the Capacitor plugins do                                                  |
-| Desktop, web    | The Capacitor packages' web behaviour: Analytics uses the Firebase JS SDK (`firebase`, optional peer dependency); Crashlytics rejects with `UNIMPLEMENTED`; Messaging uses the Firebase JS SDK's `firebase/messaging` (a service worker, as upstream) |
+| Desktop, web    | The Capacitor packages' web behaviour: Analytics uses the Firebase JS SDK (`firebase`, optional peer dependency); Crashlytics uses the Firebase JS SDK's `firebase/crashlytics` for `log` and `recordException` (experimental there) and rejects the rest with `UNIMPLEMENTED`; Messaging uses the Firebase JS SDK's `firebase/messaging` (a service worker, as upstream) |
 
 ## Install
 
@@ -110,11 +110,17 @@ like the Capacitor plugins, so the app needs the two config files of your Fireba
   Android 13+ asks for the permission on `requestPermissions()`. To choose the small icon, colour or default channel of
   notifications that Firebase shows while the app is in the background, add the `com.google.firebase.messaging.default_notification_*`
   meta-data to the app's manifest, as for any FCM app.
-- **Events** (`addListener`): `tokenReceived`, `notificationReceived`, `notificationActionPerformed`, `apnsTokenReceived`
-  (iOS). Events that arrive before the page has a listener are kept and delivered to the first one, as in Capacitor.
+- **Events** (`addListener`): `tokenReceived`, `registered`, `unregistered`, `notificationReceived`, `notificationActionPerformed`,
+  `apnsTokenReceived` (iOS). Events that arrive before the page has a listener are kept and delivered to the first one, as in Capacitor.
 - **Together with `tauri-plugin-notification`:** both use the notification center's delegate on iOS. This plugin takes it one
   run-loop turn after the plugins have loaded and keeps the delegate that was there, passing every call on to it, so the
   registration order does not matter. A delegate that the app sets later replaces this plugin's, and the events are lost.
+- **Silent pushes on iOS:** the plugin holds the `fetchCompletionHandler` of a silent push (when the app's delegate has no
+  `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` of its own) until the page calls
+  `completeNotification({ id })` with the `id` of the `notificationReceived` event, or 25 seconds have passed.
+- **Firebase Installation IDs:** `register()` / `unregister()` and the `registered` / `unregistered` events (the successors of
+  `getToken()` / `deleteToken()` and `tokenReceived`) need Firebase Installation IDs to be enabled for the app; see the
+  Capacitor plugin's documentation.
 
 ### Advertising ID (IDFA / `AD_ID`)
 

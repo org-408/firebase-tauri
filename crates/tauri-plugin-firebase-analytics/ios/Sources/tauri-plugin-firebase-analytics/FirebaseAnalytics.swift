@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/analytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/analytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import StoreKit
@@ -25,10 +25,8 @@ import FirebaseAnalytics
         return Analytics.appInstanceID()
     }
 
-    @objc public func setConsent(consentType: ConsentType, consentStatus: ConsentStatus) {
-        var map = [ConsentType: ConsentStatus]()
-        map[consentType] = consentStatus
-        Analytics.setConsent(map)
+    public func setConsent(_ consentSettings: [ConsentType: ConsentStatus]) {
+        Analytics.setConsent(consentSettings)
     }
 
     @objc public func setUserId(_ userId: String?) {

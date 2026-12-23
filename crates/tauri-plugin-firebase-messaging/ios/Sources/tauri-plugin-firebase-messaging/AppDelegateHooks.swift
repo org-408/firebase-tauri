@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import ObjectiveC
@@ -9,7 +9,9 @@ import UIKit
 /// wrapper calls the delegate's method first, so the app's and Firebase's own handling stays as it was.
 enum AppDelegateHooks {
     static var onDeviceToken: ((Data) -> Void)?
-    static var onRemoteNotification: (([AnyHashable: Any]) -> Void)?
+    /// `completionHandler` is given when the app's delegate has no such method of its own: the plugin then holds it until the
+    /// app calls `completeNotification(...)` (or 25 seconds have passed). If the delegate has the method, it gets the handler.
+    static var onRemoteNotification: (([AnyHashable: Any], ((UIBackgroundFetchResult) -> Void)?) -> Void)?
     private static var installed = false
 
     static func install() {
@@ -47,11 +49,11 @@ enum AppDelegateHooks {
         var original: IMP?
         let block: @convention(block) (AnyObject, UIApplication, [AnyHashable: Any], @escaping (UIBackgroundFetchResult) -> Void) -> Void = {
             object, application, userInfo, completionHandler in
-            onRemoteNotification?(userInfo)
             if let original = original {
+                onRemoteNotification?(userInfo, nil)
                 unsafeBitCast(original, to: Original.self)(object, selector, application, userInfo, completionHandler)
             } else {
-                completionHandler(.noData)
+                onRemoteNotification?(userInfo, completionHandler)
             }
         }
         let implementation = imp_implementationWithBlock(block)

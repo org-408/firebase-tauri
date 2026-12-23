@@ -307,6 +307,18 @@
           "markdownDescription": "Denies the check_permissions command without any pre-configured scope."
         },
         {
+          "description": "Enables the complete_notification command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-complete-notification",
+          "markdownDescription": "Enables the complete_notification command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the complete_notification command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-complete-notification",
+          "markdownDescription": "Denies the complete_notification command without any pre-configured scope."
+        },
+        {
           "description": "Enables the create_channel command without any pre-configured scope.",
           "type": "string",
           "const": "allow-create-channel",
@@ -367,6 +379,18 @@
           "markdownDescription": "Denies the get_token command without any pre-configured scope."
         },
         {
+          "description": "Enables the is_available command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-is-available",
+          "markdownDescription": "Enables the is_available command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the is_available command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-is-available",
+          "markdownDescription": "Denies the is_available command without any pre-configured scope."
+        },
+        {
           "description": "Enables the is_supported command without any pre-configured scope.",
           "type": "string",
           "const": "allow-is-supported",
@@ -389,6 +413,18 @@
           "type": "string",
           "const": "deny-list-channels",
           "markdownDescription": "Denies the list_channels command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the register command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-register",
+          "markdownDescription": "Enables the register command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the register command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-register",
+          "markdownDescription": "Denies the register command without any pre-configured scope."
         },
         {
           "description": "Enables the register_listener command without any pre-configured scope.",
@@ -463,6 +499,18 @@
           "markdownDescription": "Denies the subscribe_to_topic command without any pre-configured scope."
         },
         {
+          "description": "Enables the unregister command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-unregister",
+          "markdownDescription": "Enables the unregister command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the unregister command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-unregister",
+          "markdownDescription": "Denies the unregister command without any pre-configured scope."
+        },
+        {
           "description": "Enables the unsubscribe_from_topic command without any pre-configured scope.",
           "type": "string",
           "const": "allow-unsubscribe-from-topic",
@@ -475,10 +523,10 @@
           "markdownDescription": "Denies the unsubscribe_from_topic command without any pre-configured scope."
         },
         {
-          "description": "Every command: all of @capacitor-firebase/messaging's API, as the Capacitor plugin exposes it, and the listeners for its events\n#### This default permission set includes:\n\n- `allow-check-permissions`\n- `allow-request-permissions`\n- `allow-is-supported`\n- `allow-get-token`\n- `allow-delete-token`\n- `allow-get-delivered-notifications`\n- `allow-remove-delivered-notifications`\n- `allow-remove-all-delivered-notifications`\n- `allow-subscribe-to-topic`\n- `allow-unsubscribe-from-topic`\n- `allow-create-channel`\n- `allow-delete-channel`\n- `allow-list-channels`\n- `allow-register-listener`\n- `allow-remove-listener`",
+          "description": "Every command: all of @capacitor-firebase/messaging's API, as the Capacitor plugin exposes it, and the listeners for its events\n#### This default permission set includes:\n\n- `allow-check-permissions`\n- `allow-request-permissions`\n- `allow-is-available`\n- `allow-is-supported`\n- `allow-register`\n- `allow-unregister`\n- `allow-get-token`\n- `allow-delete-token`\n- `allow-get-delivered-notifications`\n- `allow-remove-delivered-notifications`\n- `allow-remove-all-delivered-notifications`\n- `allow-complete-notification`\n- `allow-subscribe-to-topic`\n- `allow-unsubscribe-from-topic`\n- `allow-create-channel`\n- `allow-delete-channel`\n- `allow-list-channels`\n- `allow-register-listener`\n- `allow-remove-listener`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Every command: all of @capacitor-firebase/messaging's API, as the Capacitor plugin exposes it, and the listeners for its events\n#### This default permission set includes:\n\n- `allow-check-permissions`\n- `allow-request-permissions`\n- `allow-is-supported`\n- `allow-get-token`\n- `allow-delete-token`\n- `allow-get-delivered-notifications`\n- `allow-remove-delivered-notifications`\n- `allow-remove-all-delivered-notifications`\n- `allow-subscribe-to-topic`\n- `allow-unsubscribe-from-topic`\n- `allow-create-channel`\n- `allow-delete-channel`\n- `allow-list-channels`\n- `allow-register-listener`\n- `allow-remove-listener`"
+          "markdownDescription": "Every command: all of @capacitor-firebase/messaging's API, as the Capacitor plugin exposes it, and the listeners for its events\n#### This default permission set includes:\n\n- `allow-check-permissions`\n- `allow-request-permissions`\n- `allow-is-available`\n- `allow-is-supported`\n- `allow-register`\n- `allow-unregister`\n- `allow-get-token`\n- `allow-delete-token`\n- `allow-get-delivered-notifications`\n- `allow-remove-delivered-notifications`\n- `allow-remove-all-delivered-notifications`\n- `allow-complete-notification`\n- `allow-subscribe-to-topic`\n- `allow-unsubscribe-from-topic`\n- `allow-create-channel`\n- `allow-delete-channel`\n- `allow-list-channels`\n- `allow-register-listener`\n- `allow-remove-listener`"
         }
       ]
     }

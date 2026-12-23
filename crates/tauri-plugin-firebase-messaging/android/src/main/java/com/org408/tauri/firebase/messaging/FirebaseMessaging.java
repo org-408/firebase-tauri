@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.messaging;
 
@@ -9,14 +9,19 @@ import android.content.Context;
 import android.os.Build;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
+import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 import java.util.List;
 
 public class FirebaseMessaging {
 
+    private final Activity activity;
     private NotificationManager notificationManager;
 
     public FirebaseMessaging(Activity activity) {
+        this.activity = activity;
         this.notificationManager = (NotificationManager) activity.getSystemService(Context.NOTIFICATION_SERVICE);
     }
 
@@ -37,8 +42,16 @@ public class FirebaseMessaging {
             });
     }
 
-    public void deleteToken() {
-        getFirebaseMessagingInstance().deleteToken();
+    /** Calls `callback` when the token is deleted */
+    public void deleteToken(@NonNull EmptyResultCallback callback) {
+        getFirebaseMessagingInstance()
+            .deleteToken()
+            .addOnSuccessListener(unused -> {
+                callback.success();
+            })
+            .addOnFailureListener(exception -> {
+                callback.error(exception);
+            });
     }
 
     public StatusBarNotification[] getDeliveredNotifications() {
@@ -65,12 +78,55 @@ public class FirebaseMessaging {
         notificationManager.cancelAll();
     }
 
-    public void subscribeToTopic(String topic) {
-        getFirebaseMessagingInstance().subscribeToTopic(topic);
+    public boolean isAvailable() {
+        int status = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(activity);
+        return status == ConnectionResult.SUCCESS;
     }
 
-    public void unsubscribeFromTopic(String topic) {
-        getFirebaseMessagingInstance().unsubscribeFromTopic(topic);
+    public void register(@NonNull EmptyResultCallback callback) {
+        getFirebaseMessagingInstance()
+            .register()
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    callback.error(task.getException());
+                    return;
+                }
+                callback.success();
+            });
+    }
+
+    public void unregister(@NonNull EmptyResultCallback callback) {
+        getFirebaseMessagingInstance()
+            .unregister()
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    callback.error(task.getException());
+                    return;
+                }
+                callback.success();
+            });
+    }
+
+    public void subscribeToTopic(String topic, @NonNull EmptyResultCallback callback) {
+        getFirebaseMessagingInstance()
+            .subscribeToTopic(topic)
+            .addOnSuccessListener(unused -> {
+                callback.success();
+            })
+            .addOnFailureListener(exception -> {
+                callback.error(exception);
+            });
+    }
+
+    public void unsubscribeFromTopic(String topic, @NonNull EmptyResultCallback callback) {
+        getFirebaseMessagingInstance()
+            .unsubscribeFromTopic(topic)
+            .addOnSuccessListener(unused -> {
+                callback.success();
+            })
+            .addOnFailureListener(exception -> {
+                callback.error(exception);
+            });
     }
 
     @RequiresApi(api = Build.VERSION_CODES.O)

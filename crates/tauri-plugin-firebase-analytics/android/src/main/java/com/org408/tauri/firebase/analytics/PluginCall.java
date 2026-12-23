@@ -29,6 +29,11 @@ class PluginCall {
         this.data = parsed;
     }
 
+    /** Whether the key is present, even with a null value (what `getData().has(name)` answers in Capacitor) */
+    public boolean has(String name) {
+        return data.has(name);
+    }
+
     public boolean hasOption(String name) {
         return data.has(name) && !data.isNull(name);
     }

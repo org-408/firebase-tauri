@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/analytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/analytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.analytics;
 
@@ -11,6 +11,8 @@ import android.webkit.WebView;
 import app.tauri.annotation.Command;
 import app.tauri.annotation.TauriPlugin;
 import app.tauri.plugin.Invoke;
+import java.util.HashMap;
+import java.util.Map;
 
 @TauriPlugin
 public class FirebaseAnalyticsPlugin extends Plugin {
@@ -19,8 +21,8 @@ public class FirebaseAnalyticsPlugin extends Plugin {
     public static final String ERROR_KEY_MISSING = "key must be provided.";
     public static final String ERROR_ENABLED_MISSING = "enabled must be provided.";
     public static final String ERROR_NAME_MISSING = "name must be provided.";
-    public static final String ERROR_CONSENT_TYPE_MISSING = "consentType must be provided.";
-    public static final String ERROR_CONSENT_STATUS_MISSING = "consentStatus must be provided.";
+    public static final String ERROR_CONSENT_TYPE_MISSING = "At least one consent type must be provided.";
+    public static final String ERROR_CONSENT_STATUS_INVALID = "The consent status must be GRANTED or DENIED.";
     private FirebaseAnalytics implementation;
 
     private final Activity activity;
@@ -66,21 +68,47 @@ public class FirebaseAnalyticsPlugin extends Plugin {
     public void setConsent(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
         try {
-            com.google.firebase.analytics.FirebaseAnalytics.ConsentType consentType = FirebaseAnalyticsHelper.mapStringToConsentType(
-                call.getString("type", null)
-            );
-            if (consentType == null) {
+            Map<String, com.google.firebase.analytics.FirebaseAnalytics.ConsentType> consentTypesByOptionName = new HashMap<>();
+            consentTypesByOptionName.put("adPersonalization", com.google.firebase.analytics.FirebaseAnalytics.ConsentType.AD_PERSONALIZATION);
+            consentTypesByOptionName.put("adStorage", com.google.firebase.analytics.FirebaseAnalytics.ConsentType.AD_STORAGE);
+            consentTypesByOptionName.put("adUserData", com.google.firebase.analytics.FirebaseAnalytics.ConsentType.AD_USER_DATA);
+            consentTypesByOptionName.put("analyticsStorage", com.google.firebase.analytics.FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE);
+            // The Android SDK has no such consent types. They are checked, but not passed on.
+            consentTypesByOptionName.put("functionalityStorage", null);
+            consentTypesByOptionName.put("personalizationStorage", null);
+            consentTypesByOptionName.put("securityStorage", null);
+            boolean anyProvided = false;
+            for (String key : consentTypesByOptionName.keySet()) {
+                if (call.has(key)) {
+                    anyProvided = true;
+                    break;
+                }
+            }
+            if (!anyProvided) {
                 call.reject(ERROR_CONSENT_TYPE_MISSING);
                 return;
             }
-            com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus consentStatus = FirebaseAnalyticsHelper.mapStringToConsentStatus(
-                call.getString("status", null)
-            );
-            if (consentStatus == null) {
-                call.reject(ERROR_CONSENT_STATUS_MISSING);
-                return;
+            Map<
+                com.google.firebase.analytics.FirebaseAnalytics.ConsentType,
+                com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus
+            > consentSettings = new HashMap<>();
+            for (Map.Entry<String, com.google.firebase.analytics.FirebaseAnalytics.ConsentType> entry : consentTypesByOptionName.entrySet()) {
+                String key = entry.getKey();
+                if (!call.has(key)) {
+                    continue;
+                }
+                com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus consentStatus = FirebaseAnalyticsHelper.mapStringToConsentStatus(
+                    call.getString(key, null)
+                );
+                if (consentStatus == null) {
+                    call.reject(ERROR_CONSENT_STATUS_INVALID);
+                    return;
+                }
+                if (entry.getValue() != null) {
+                    consentSettings.put(entry.getValue(), consentStatus);
+                }
             }
-            implementation.setConsent(consentType, consentStatus);
+            implementation.setConsent(consentSettings);
             call.resolve();
         } catch (Exception exception) {
             Log.e(TAG, exception.getMessage(), exception);
@@ -184,7 +212,7 @@ public class FirebaseAnalyticsPlugin extends Plugin {
     @Command
     public void isEnabled(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     @Command
@@ -202,30 +230,30 @@ public class FirebaseAnalyticsPlugin extends Plugin {
     @Command
     public void logTransaction(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     @Command
     public void initiateOnDeviceConversionMeasurementWithEmailAddress(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     @Command
     public void initiateOnDeviceConversionMeasurementWithPhoneNumber(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     @Command
     public void initiateOnDeviceConversionMeasurementWithHashedEmailAddress(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     @Command
     public void initiateOnDeviceConversionMeasurementWithHashedPhoneNumber(Invoke invoke) {
         PluginCall call = new PluginCall(invoke);
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 }

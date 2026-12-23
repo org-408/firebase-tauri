@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/analytics 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/analytics 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 package com.org408.tauri.firebase.analytics;
 
@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.json.JSONObject;
@@ -39,15 +38,13 @@ public class FirebaseAnalytics {
     }
 
     public void setConsent(
-        @NonNull com.google.firebase.analytics.FirebaseAnalytics.ConsentType consentType,
-        @NonNull com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus consentStatus
-    ) {
+        @NonNull
         Map<
             com.google.firebase.analytics.FirebaseAnalytics.ConsentType,
             com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus
-        > map = new HashMap<>();
-        map.put(consentType, consentStatus);
-        getFirebaseAnalyticsInstance().setConsent(map);
+        > consentSettings
+    ) {
+        getFirebaseAnalyticsInstance().setConsent(consentSettings);
     }
 
     public void setUserId(@Nullable String userId) {

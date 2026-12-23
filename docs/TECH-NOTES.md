@@ -14,13 +14,26 @@ was ported on 2026-11-28 from the published 8.6.0 package), Apache-2.0.
 restructuring into option and result classes was not taken over. On a Pixel 6a (41/41) and an iPhone (40/40) the tester passed,
 including the new checks (2026-12-11). Not observed: the session timeout the SDK ends up with, and the recorded keys in the
 Firebase console.
+9.0.0 followed in v0.2.0 (2026-12-23), ported from the published packages (diff of 8.7.0 and 9.0.0). Taken over: Analytics
+`setConsent` with one option per consent type (`ConsentType` is gone; unknown-on-mobile types are checked but not passed
+on; the messages `At least one consent type must be provided.` and `The consent status must be GRANTED or DENIED.`),
+Crashlytics `columnNumber` on a stack frame, the strict type check of `setCustomKey` values (Android strings; iOS all types,
+with `value is invalid.`), the Web implementation of `log` / `recordException` (`firebase/crashlytics`, now an optional peer
+like `firebase` in the other two), Messaging `isAvailable`, `register`, `unregister`, `completeNotification` and the
+`registered` / `unregistered` events (Android `onRegistered` / `onUnregistered` of `MessagingService`; iOS the
+`MessagingDelegate` methods), `deleteToken` / `subscribeToTopic` / `unsubscribeFromTopic` that now wait for the SDK on Android,
+the `id` (`gcm.message_id`) of a silent push's `notificationReceived`, and the holding of its `fetchCompletionHandler` until
+`completeNotification` (or 25 s; see `AppDelegateHooks`), and the new "not implemented" / "not available" messages.
+**Not taken over** (they belong to Capacitor's bridge): the App Check plugin's `installProviderFactory` call, and the iOS screen
+class fallback to the `CAPBridgeViewController` (a Tauri app has no such class; without `screenClassOverride` the SDK's own
+class is used as before). The `#available(iOS 15.0, *)` check of `logTransaction` stays. Not run on a device or simulator.
 
 | This repository (`crates/tauri-plugin-firebase-<name>/`) | Upstream (`packages/<name>/`)        | How                                                                                                      |
 | -------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `guest-js/definitions.ts`                                | `src/definitions.ts`                 | **Unchanged** apart from a notice line and formatting (`apiParity` compares the method list with the published package)                          |
 | `guest-js/web.ts`                                        | `src/web.ts`                         | Only the imports change (`WebPlugin` is `web-plugin.ts`, a copy of the part of Capacitor's it uses)      |
 | `guest-js/index.ts`                                      | `src/index.ts`                       | `registerPlugin` becomes the Tauri commands (`invoke`); the web stand-in is loaded lazily as upstream    |
-| `ios/Sources/*/Firebase<Name>*.swift`                    | `ios/Plugin/*.swift`                 | `CAPPluginCall` becomes `PluginCall` (a wrapper of Tauri's `Invoke`); `CAPPlugin` becomes `Plugin`       |
+| `ios/Sources/*/Firebase<Name>*.swift`                    | `ios/Sources/*/*.swift`              | `CAPPluginCall` becomes `PluginCall` (a wrapper of Tauri's `Invoke`); `CAPPlugin` becomes `Plugin`       |
 | `android/src/main/java/**`                               | `android/src/main/java/**`           | Same: `PluginCall`, `JSObject`, `JSArray` are small classes of the same behaviour on Tauri's `Invoke`    |
 | `ios/Package.swift`, `android/build.gradle.kts`          | `Package.swift`, `android/build.gradle` | Tauri's package layout; the Firebase SDK versions are upstream's (`apiParity` and `follow-upstream` keep them) |
 | `src/*.rs`, `build.rs`, `permissions/`                   | (Capacitor's bridge)                 | One Tauri command per method; its body only passes the call to the Swift / Java method of the same name  |
@@ -57,7 +70,7 @@ Rust injects `window.__TAURI_FIREBASE_ANALYTICS__ = { platform }` (`..._CRASHLYT
 TypeScript calls the native plugin; elsewhere (Tauri desktop, a plain browser, an app that did not register the plugin) the
 Capacitor packages' web stand-in answers, as Capacitor's `registerPlugin(..., { web })` does. For Analytics and Messaging that
 is the Firebase JS SDK (`firebase` is an optional peer dependency; the app must call `initializeApp`; Messaging also needs
-the service worker and VAPID key as upstream); for Crashlytics every method rejects with `UNIMPLEMENTED`.
+the service worker and VAPID key as upstream); for Crashlytics `log` and `recordException` use `firebase/crashlytics` (in preview), the other methods reject with `UNIMPLEMENTED`.
 
 ## 5. Return values
 

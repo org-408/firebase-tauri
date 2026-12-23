@@ -23,6 +23,11 @@ final class PluginCall {
         return ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any]) ?? [:]
     }
 
+    /// Whether the key is present, even with a null value (`call.getValue(key) != nil` in Capacitor)
+    func has(_ key: String) -> Bool {
+        return options[key] != nil
+    }
+
     func hasOption(_ key: String) -> Bool {
         return options[key] != nil && !(options[key] is NSNull)
     }

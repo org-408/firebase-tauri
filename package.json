@@ -1,6 +1,6 @@
 {
   "name": "firebase-tauri-workspace",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "Tauri 2 plugins for Firebase Analytics, Crashlytics and Messaging: ports of @capacitor-firebase/analytics, crashlytics and messaging",
   "license": "MIT AND Apache-2.0",
@@ -20,13 +20,13 @@
     "verify": "npm run format:check && npm run build && npm run typecheck && npm test"
   },
   "devDependencies": {
-    "@capacitor-firebase/analytics": "8.7.0",
-    "@capacitor-firebase/crashlytics": "8.7.0",
-    "@capacitor-firebase/messaging": "8.7.0",
-    "@capacitor/core": "^8.6.3",
+    "@capacitor-firebase/analytics": "9.0.0",
+    "@capacitor-firebase/crashlytics": "9.0.0",
+    "@capacitor-firebase/messaging": "9.0.0",
+    "@capacitor/core": "^9.0.0",
     "@tauri-apps/api": "^2.13.0",
     "@types/node": "^24.19.4",
-    "firebase": "^12.6.0",
+    "firebase": "^13.4.0",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

@@ -18,7 +18,7 @@ fn args(request: &Request<'_>) -> Value {
 }
 
 /// What `addPluginListener` (Tauri's counterpart of Capacitor's `addListener`) calls: the page's channel for one of the
-/// plugin's events (`tokenReceived`, `notificationReceived`, `notificationActionPerformed`, `apnsTokenReceived`).
+/// plugin's events (`tokenReceived`, `registered`, `unregistered`, `notificationReceived`, `notificationActionPerformed`, `apnsTokenReceived`).
 /// The Swift / Kotlin plugin keeps the channels and sends each event to them (`trigger`).
 #[tauri::command]
 pub(crate) async fn register_listener<R: Runtime>(
@@ -68,12 +68,16 @@ macro_rules! commands {
 commands! {
   check_permissions => "checkPermissions",
   request_permissions => "requestPermissions",
+  is_available => "isAvailable",
   is_supported => "isSupported",
+  register => "register",
+  unregister => "unregister",
   get_token => "getToken",
   delete_token => "deleteToken",
   get_delivered_notifications => "getDeliveredNotifications",
   remove_delivered_notifications => "removeDeliveredNotifications",
   remove_all_delivered_notifications => "removeAllDeliveredNotifications",
+  complete_notification => "completeNotification",
   subscribe_to_topic => "subscribeToTopic",
   unsubscribe_from_topic => "unsubscribeFromTopic",
   create_channel => "createChannel",

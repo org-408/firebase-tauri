@@ -6,12 +6,16 @@ Every command: all of @capacitor-firebase/messaging's API, as the Capacitor plug
 
 - `allow-check-permissions`
 - `allow-request-permissions`
+- `allow-is-available`
 - `allow-is-supported`
+- `allow-register`
+- `allow-unregister`
 - `allow-get-token`
 - `allow-delete-token`
 - `allow-get-delivered-notifications`
 - `allow-remove-delivered-notifications`
 - `allow-remove-all-delivered-notifications`
+- `allow-complete-notification`
 - `allow-subscribe-to-topic`
 - `allow-unsubscribe-from-topic`
 - `allow-create-channel`
@@ -51,6 +55,32 @@ Enables the check_permissions command without any pre-configured scope.
 <td>
 
 Denies the check_permissions command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`firebase-messaging:allow-complete-notification`
+
+</td>
+<td>
+
+Enables the complete_notification command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`firebase-messaging:deny-complete-notification`
+
+</td>
+<td>
+
+Denies the complete_notification command without any pre-configured scope.
 
 </td>
 </tr>
@@ -188,6 +218,32 @@ Denies the get_token command without any pre-configured scope.
 <tr>
 <td>
 
+`firebase-messaging:allow-is-available`
+
+</td>
+<td>
+
+Enables the is_available command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`firebase-messaging:deny-is-available`
+
+</td>
+<td>
+
+Denies the is_available command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `firebase-messaging:allow-is-supported`
 
 </td>
@@ -233,6 +289,32 @@ Enables the list_channels command without any pre-configured scope.
 <td>
 
 Denies the list_channels command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`firebase-messaging:allow-register`
+
+</td>
+<td>
+
+Enables the register command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`firebase-messaging:deny-register`
+
+</td>
+<td>
+
+Denies the register command without any pre-configured scope.
 
 </td>
 </tr>
@@ -389,6 +471,32 @@ Enables the subscribe_to_topic command without any pre-configured scope.
 <td>
 
 Denies the subscribe_to_topic command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`firebase-messaging:allow-unregister`
+
+</td>
+<td>
+
+Enables the unregister command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`firebase-messaging:deny-unregister`
+
+</td>
+<td>
+
+Denies the unregister command without any pre-configured scope.
 
 </td>
 </tr>

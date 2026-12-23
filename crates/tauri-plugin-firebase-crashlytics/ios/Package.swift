@@ -12,8 +12,8 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "Tauri", path: "../.tauri/tauri-api"),
-        // The same Firebase iOS SDK as @capacitor-firebase/crashlytics 8.7.0
-        .package(url: "https://github.com/firebase/firebase-ios-sdk.git", .upToNextMajor(from: "12.7.0")),
+        // The same Firebase iOS SDK as @capacitor-firebase/crashlytics 9.0.0
+        .package(url: "https://github.com/firebase/firebase-ios-sdk.git", .upToNextMajor(from: "13.3.0")),
     ],
     targets: [
         .target(

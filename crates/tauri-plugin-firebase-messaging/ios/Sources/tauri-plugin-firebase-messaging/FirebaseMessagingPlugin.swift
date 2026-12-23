@@ -1,4 +1,4 @@
-// Derived from @capacitor-firebase/messaging 8.7.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
+// Derived from @capacitor-firebase/messaging 9.0.0 (Apache-2.0, Copyright Robin Genz and the Capawesome contributors),
 // modified for Tauri 2 (see NOTICE).
 import Foundation
 import WebKit
@@ -8,7 +8,7 @@ import UserNotifications
 import FirebaseMessaging
 import FirebaseCore
 
-// @capacitor-firebase/messaging: ios/Plugin/FirebaseMessagingPlugin.swift
+// @capacitor-firebase/messaging: ios/Sources/FirebaseMessagingPlugin/FirebaseMessagingPlugin.swift
 //
 // The same plugin on Tauri: Capacitor's call is Tauri's `Invoke` wrapped in `PluginCall` (PluginCall.swift), and
 // `notifyListeners` sends to the channels the page registered (`registerListener`). Events that come before the page
@@ -26,10 +26,13 @@ public class FirebaseMessagingPlugin: Plugin {
     public let notificationReceivedEvent = "notificationReceived"
     public let notificationActionPerformedEvent = "notificationActionPerformed"
     public let apnsTokenReceivedEvent = "apnsTokenReceived"
+    public let registeredEvent = "registered"
+    public let unregisteredEvent = "unregistered"
     public let errorFirebaseNotConfigured = "Firebase is not configured: GoogleService-Info.plist is missing from the app bundle."
     public let errorTopicMissing = "topic must be provided."
     public let errorNotificationsMissing = "notifications must be provided."
     public let errorNotificationsInvalid = "The provided notifications are invalid."
+    public let errorIdMissing = "id must be provided."
     private var implementation: FirebaseMessaging?
     private var channels = [String: [Channel]]()
     private var retainedEvents = [String: [[String: Any]]]()
@@ -65,6 +68,58 @@ public class FirebaseMessagingPlugin: Plugin {
         var result = JSObject()
         result["isSupported"] = true
         call.resolve(result)
+    }
+
+    @objc public func isAvailable(_ invoke: Invoke) {
+        let call = PluginCall(invoke)
+        var result = JSObject()
+        result["isAvailable"] = true
+        call.resolve(result)
+    }
+
+    @objc public func completeNotification(_ invoke: Invoke) {
+        let call = PluginCall(invoke)
+        guard let id = call.getString("id") else {
+            call.reject(errorIdMissing)
+            return
+        }
+        implementation?.completeNotification(id: id, completion: { _ in
+            call.resolve()
+        })
+    }
+
+    @objc public func register(_ invoke: Invoke) {
+        let call = PluginCall(invoke)
+        guard isFirebaseConfigured else {
+            call.reject(errorFirebaseNotConfigured)
+            return
+        }
+
+        implementation?.register(completion: { error in
+            if let error = error {
+                NSLog("%@", "[\(self.tag)] \(error)")
+                call.reject(error.localizedDescription)
+                return
+            }
+            call.resolve()
+        })
+    }
+
+    @objc public func unregister(_ invoke: Invoke) {
+        let call = PluginCall(invoke)
+        guard isFirebaseConfigured else {
+            call.reject(errorFirebaseNotConfigured)
+            return
+        }
+
+        implementation?.unregister(completion: { error in
+            if let error = error {
+                NSLog("%@", "[\(self.tag)] \(error)")
+                call.reject(error.localizedDescription)
+                return
+            }
+            call.resolve()
+        })
     }
 
     @objc public func getToken(_ invoke: Invoke) {
@@ -186,15 +241,15 @@ public class FirebaseMessagingPlugin: Plugin {
     }
 
     @objc public func createChannel(_ invoke: Invoke) {
-        PluginCall(invoke).unimplemented("Not implemented on iOS.")
+        PluginCall(invoke).unimplemented("This method is not implemented on this platform.")
     }
 
     @objc public func deleteChannel(_ invoke: Invoke) {
-        PluginCall(invoke).unimplemented("Not implemented on iOS.")
+        PluginCall(invoke).unimplemented("This method is not implemented on this platform.")
     }
 
     @objc public func listChannels(_ invoke: Invoke) {
-        PluginCall(invoke).unimplemented("Not implemented on iOS.")
+        PluginCall(invoke).unimplemented("This method is not implemented on this platform.")
     }
 
     // MARK: the page's listeners (Capacitor's addListener / notifyListeners)
@@ -250,6 +305,18 @@ public class FirebaseMessagingPlugin: Plugin {
         var result = JSObject()
         result["token"] = token
         notifyListeners(tokenReceivedEvent, data: result, retainUntilConsumed: true)
+    }
+
+    func handleRegistered(installationId: String) {
+        var result = JSObject()
+        result["installationId"] = installationId
+        notifyListeners(registeredEvent, data: result, retainUntilConsumed: true)
+    }
+
+    func handleUnregistered(installationId: String) {
+        var result = JSObject()
+        result["installationId"] = installationId
+        notifyListeners(unregisteredEvent, data: result, retainUntilConsumed: true)
     }
 
     func handleNotificationReceived(notification: UNNotification) {
