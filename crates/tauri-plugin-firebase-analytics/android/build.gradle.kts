@@ -30,5 +30,5 @@ dependencies {
     implementation(project(":tauri-android"))
     implementation("androidx.appcompat:appcompat:1.7.1")
     // The same Firebase Android SDK version as @capacitor-firebase/analytics 8.7.0
-    implementation("com.google.firebase:firebase-analytics:23.0.0")
+    implementation("com.google.firebase:firebase-analytics:24.0.0")
 }
