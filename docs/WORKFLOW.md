@@ -55,15 +55,23 @@ Upstream is `capawesome-team/capacitor-firebase`; the ported packages are `@capa
    release is newer it pushes a branch that moves the pins and the Firebase iOS and Android SDK versions (read from the
    new release's `Package.swift` and `build.gradle`) and opens a PR with the upstream source diff in its body
    (`scripts/open-upstream-pr.mjs`). When the PR cannot be created, it opens an issue with the same title and a link to
-   open it by hand. No CI runs on the PR: run the local CI (`/ci-local`) on its branch before merging. Run it by hand with
+   open it by hand. No CI runs on the PR. Run it by hand with
    `scripts/follow-upstream.sh` (`--check` says what it would push and open, and does neither). Until 2026-12-16 this
    was `.github/workflows/follow-upstream.yml` (kept, but no longer scheduled).
-2. If a method was added or removed upstream, `apiParity` fails. Port it: copy `definitions.ts`, add the command on every
+2. From 2026-12-24 the pull request is ported and released without a person. org-408/writer-server
+   (`apps/web/lib/upstream-port/`) looks for it every hour, runs the port on a Mac (Xcode Cloud, org-408/kit-port-host), and
+   judges the result (the rules of org-408/dep-keeper and a reviewing AI). If nothing stops it, it pushes the port with a
+   `Port-Job:` line and the `local-ci` mark, merges it into `develop` and runs `scripts/tag.sh`.
+   It stops, leaves the pull request open, comments the reason and sends a mail when a check fails, a rule or the reviewer
+   objects, or `develop` moved meanwhile. Then port or finish it by hand as below. A pull request with a commit by anyone
+   but the bot is never touched: push to the branch to take it over.
+   Run the local CI (`/ci-local`) on the branch before merging by hand.
+3. By hand: if a method was added or removed upstream, `apiParity` fails. Port it: copy `definitions.ts`, add the command on every
    layer (`build.rs`, `src/commands.rs`, `guest-js/commands.ts`, `permissions/default.toml`, Swift, Java), then bump the
    version.
-3. If only native code changed, apply the same diff to the Swift and Java here (the files are derived from upstream with
+4. If only native code changed, apply the same diff to the Swift and Java here (the files are derived from upstream with
    only the Capacitor classes replaced; `docs/TECH-NOTES.md` §1 lists them).
-4. Run `node scripts/sync-upstream.mjs --check` by hand to see what is pending.
-5. For porting by an AI CLI (`scripts/port.mjs` of org-408/dep-keeper): [`scripts/port-upstream.md`](../scripts/port-upstream.md)
+5. Run `node scripts/sync-upstream.mjs --check` by hand to see what is pending.
+6. For the automated port (its runner is `scripts/port.mjs` of org-408/dep-keeper): [`scripts/port-upstream.md`](../scripts/port-upstream.md)
    is what it is told about this repository (keep it in step with the layout), and `bash scripts/port-checks.sh` runs the
    checks a port must pass, one `PORT_CHECK` line per step. It also works by hand on a Mac.
