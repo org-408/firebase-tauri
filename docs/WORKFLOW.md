@@ -61,7 +61,8 @@ Upstream is `capawesome-team/capacitor-firebase`; the ported packages are `@capa
 2. From 2026-12-24 the pull request is ported and released without a person. org-408/writer-server
    (`apps/web/lib/upstream-port/`) looks for it every hour, runs the port on a Mac (Xcode Cloud, org-408/kit-port-host), and
    judges the result (the rules of org-408/dep-keeper and a reviewing AI). If nothing stops it, it pushes the port with a
-   `Port-Job:` line and the `local-ci` mark, merges it into `develop` and runs `scripts/tag.sh`.
+   `Port-Job:` line and the `local-ci` mark, merges it into `develop` and runs `scripts/tag.sh`. A release with nothing to
+   port leaves our version as it is: the pull request is merged and no tag is made.
    It stops, leaves the pull request open, comments the reason and sends a mail when a check fails, a rule or the reviewer
    objects, or `develop` moved meanwhile. Then port or finish it by hand as below. A pull request with a commit by anyone
    but the bot is never touched: push to the branch to take it over.
