@@ -64,3 +64,6 @@ Upstream is `capawesome-team/capacitor-firebase`; the ported packages are `@capa
 3. If only native code changed, apply the same diff to the Swift and Java here (the files are derived from upstream with
    only the Capacitor classes replaced; `docs/TECH-NOTES.md` §1 lists them).
 4. Run `node scripts/sync-upstream.mjs --check` by hand to see what is pending.
+5. For porting by an AI CLI (`scripts/port.mjs` of org-408/dep-keeper): [`scripts/port-upstream.md`](../scripts/port-upstream.md)
+   is what it is told about this repository (keep it in step with the layout), and `bash scripts/port-checks.sh` runs the
+   checks a port must pass, one `PORT_CHECK` line per step. It also works by hand on a Mac.
