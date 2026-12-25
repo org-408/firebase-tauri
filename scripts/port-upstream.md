@@ -136,8 +136,7 @@ Swift and Java that read or build it, with the same checks and error messages as
   version, test dependencies, `swift-tools-version`) unless the ported code cannot build without it, and then say so.
 - All three crates pin the same Firebase iOS SDK version (`docs/TECH-NOTES.md` §8).
 - analytics on iOS links binary xcframeworks by name (`XCFRAMEWORKS` in `ios_binaries.rs`). A new or renamed one only
-  shows when an app is linked, which the checks do not do: when the Firebase iOS SDK or analytics' products change,
-  report that the example app has to be built.
+  shows when an app is linked: `tester-ios` is the check that does it.
 - A new peer dependency of the web stand-in goes into that crate's `package.json` (`peerDependencies`,
   `peerDependenciesMeta`) as upstream has it, and into the root `devDependencies` if the build needs it.
 - A new setup step for the app (a Gradle plugin, a capability, a manifest entry) goes into the README.
@@ -161,7 +160,7 @@ Every place that carries the version:
 - `crates/tauri-plugin-firebase-{analytics,crashlytics,messaging}/package.json` (`version`)
 - `examples/firebase-tester/package.json` (the pins of the three `…-api` packages)
 - `Cargo.lock` (the three plugin entries)
-- `examples/firebase-tester/src-tauri/Cargo.lock` (the three plugin entries; no check builds it, so update it yourself)
+- `examples/firebase-tester/src-tauri/Cargo.lock` (the three plugin entries; `tester-ios` builds with it)
 - `package-lock.json` (`npm install --package-lock-only --ignore-scripts`)
 - `README.md` (the `Status:` line and the `tag = "v…"` lines under Install)
 
@@ -189,10 +188,13 @@ Then run `npm run build`, so that `dist-js/` follows.
 - `docs/ROADMAP.md`: a line under "Done"; anything left out under "Not done (candidates)". Do not tick "Before
   publishing".
 
-State only what was checked. The checks compile the code; they do not run it on a device or a simulator, so write that
-the new behaviour has not been run.
+State only what was checked. The checks compile the code and, on an iOS Simulator, start the example app and run its
+`plugin` checks (argument validation, `UNIMPLEMENTED` answers, listeners). They do not call the Firebase SDK (the
+`firebase` checks are skipped without a Firebase test project) and run nothing on Android, so write that new behaviour
+there has not been run.
 
 ## Checking
 
-`bash scripts/port-checks.sh` runs the checks. Format TypeScript with `npx prettier --write` and Rust with
+`bash scripts/port-checks.sh` runs the checks. When `tester-ios` fails, its output names the failed checks of
+`examples/firebase-tester/src/main.ts`, or shows where the app crashed. Format TypeScript with `npx prettier --write` and Rust with
 `cargo fmt --all`.
