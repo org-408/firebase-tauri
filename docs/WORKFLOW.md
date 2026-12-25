@@ -42,6 +42,9 @@ here is written down.
 - `npm run verify` (format, build, types, tests including `apiParity`)
 - Swift or Java changed: `cargo check --workspace --target aarch64-apple-ios-sim`, and for Android
   `cargo check --workspace --target aarch64-linux-android` then `gradle -p crates/<crate>/android compileDebugJavaWithJavac`
+- `bash scripts/port-checks.sh` runs all of the above and `tester-ios`: it builds `examples/firebase-tester`, starts it on
+  an iOS Simulator made for the run and fails when one of its `plugin` checks fails. The `firebase` checks are skipped
+  there (no Firebase project).
 - Behaviour changed: run `examples/firebase-tester` on an iOS simulator and an Android emulator with a Firebase **test**
   project (never a production project).
 
