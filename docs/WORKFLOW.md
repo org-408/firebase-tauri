@@ -23,14 +23,15 @@ here is written down.
   disagree. `.github/workflows/auto-tag.yml` did this until 2026-12-16; GitHub Actions is no longer used (its metered
   billing was stopped), and the file is kept but no longer runs on push.
 
-## 3. Publishing (not done yet)
+## 3. Publishing
 
-- Names (free on 2026-11-20; messaging's on 2026-11-28 to be checked again before publishing): crates.io `tauri-plugin-firebase-analytics`,
+- Names: crates.io `tauri-plugin-firebase-analytics`,
   `tauri-plugin-firebase-crashlytics`, `tauri-plugin-firebase-messaging`; npm `tauri-plugin-firebase-analytics-api`,
   `tauri-plugin-firebase-crashlytics-api`, `tauri-plugin-firebase-messaging-api` (the official-plugin naming scheme, without
   claiming to be official).
-- To publish: remove `publish = false` in `Cargo.toml`, then `cargo publish -p <crate>` and `npm publish -w <package>`.
-  Do this only after the maintainers confirm.
+- First published as 0.2.2 (2026-12-27, #63). To publish a version: check out its tag, then `cargo publish -p <crate>` and
+  `npm publish -w <package>`. Do this only after the maintainers confirm.
+- `LICENSE` and `NOTICE` are copied into every crate: change them together.
 
 ## 4. Using it from an app
 

@@ -7,17 +7,16 @@ The task number is the GitHub issue number.
 | #1   | Port `@capacitor-firebase/analytics` and `crashlytics` 8.6.0 (all methods), v0.1.0, and the follow-upstream machinery | Done (v0.1.0, not yet on registries) |
 | #16  | Port `@capacitor-firebase/messaging` 8.6.0 (FCM, push notifications), v0.1.1                                          | In progress (feature/T16-messaging) |
 
-## Plan: publish to crates.io and npm
+## Published to crates.io and npm
 
-The plan is to publish the four packages (`tauri-plugin-firebase-analytics`, `tauri-plugin-firebase-crashlytics` and their
-`-api` npm packages) and to announce them to the Tauri community. Publishing is a deliberate step taken by the maintainer,
-not by CI, and it cannot be undone: the tag (`v0.1.0`) exists, the registries are not published to yet.
+The three crates and their `-api` npm packages are published by the maintainer, not by CI. The first version is 0.2.2, an
+early 0.x release; adoption in a real app comes after publishing (decided 2026-12-27, #63).
 
-## Before publishing
+## Still to do
 
 - [ ] Adopt the plugins in a real app (ai-tarot-chat or Fabloom) and confirm Firebase works there: crashes arrive in
-      Crashlytics and events show up in Analytics. Publishing waits for this.
-- [ ] Run on a physical device, iOS and Android.
+      Crashlytics and events show up in Analytics.
+- [ ] Run Analytics and Crashlytics on a physical device, iOS and Android (Messaging: done, README).
 - [ ] iOS crash delivery to the Crashlytics console (needs the dSYM upload in the app's build).
 - [ ] Rust `panic!` on Android (`firebase-crashlytics-ndk`, TECH-NOTES §6).
 - [ ] Decide what to do about Xcode 26 for Analytics (today it needs Xcode 27 or later) and the iOS CI job, which covers
