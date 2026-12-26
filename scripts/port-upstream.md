@@ -162,7 +162,7 @@ Every place that carries the version:
 - `Cargo.lock` (the three plugin entries)
 - `examples/firebase-tester/src-tauri/Cargo.lock` (the three plugin entries; `tester-ios` builds with it)
 - `package-lock.json` (`npm install --package-lock-only --ignore-scripts`)
-- `README.md` (the `Status:` line and the `tag = "v…"` lines under Install)
+- `README.md` (the `Status:` line)
 
 `apiParity` checks that the version in `Cargo.toml`, the root `package.json` and the crates' `package.json` agree. The example app's own version stays. Do not create a tag.
 
@@ -174,7 +174,7 @@ For each package that moved, replace the old upstream version where it names wha
 - the `Derived from @capacitor-firebase/<name> X.Y.Z` header of the derived files (`guest-js/`, Swift, Java)
 - the comments beside the dependencies in `ios/Package.swift` and `android/build.gradle.kts`
 - the doc comment of `src/lib.rs`
-- the crate's `README.md`, the table in the root `README.md`, and `NOTICE`
+- the crate's `README.md`, the table in the root `README.md`, and `NOTICE` (with its copies in `crates/*/`)
 
 Then run `npm run build`, so that `dist-js/` follows.
 
