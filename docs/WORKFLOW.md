@@ -29,7 +29,7 @@ here is written down.
   `tauri-plugin-firebase-crashlytics`, `tauri-plugin-firebase-messaging`; npm `tauri-plugin-firebase-analytics-api`,
   `tauri-plugin-firebase-crashlytics-api`, `tauri-plugin-firebase-messaging-api` (the official-plugin naming scheme, without
   claiming to be official).
-- First published as 0.2.2 (2026-12-27, #63). To publish a version: check out its tag, then `cargo publish -p <crate>` and
+- First published as 0.2.3 (2026-12-27, #63). To publish a version: check out its tag, then `cargo publish -p <crate>` and
   `npm publish -w <package>`. Do this only after the maintainers confirm.
 - `LICENSE` and `NOTICE` are copied into every crate: change them together.
 

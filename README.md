@@ -7,7 +7,7 @@ and [`@capacitor-firebase/messaging`](https://github.com/capawesome-team/capacit
 that keep their API: the same method names, arguments, results and errors. An app moving from Capacitor to Tauri Mobile
 only changes an import.
 
-Status: **v0.2.2, an early (0.x) release** on crates.io and npm (see [Install](#install)).
+Status: **v0.2.3, an early (0.x) release** on crates.io and npm (see [Install](#install)).
 
 It has not been used in a production app yet: see [Known limits](#known-limits) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
