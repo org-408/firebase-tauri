@@ -16,7 +16,7 @@
     "tauri-plugin-firebase-messaging-api": "0.2.1"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.1",
     "vite": "^8.4.2"
   }
 }
