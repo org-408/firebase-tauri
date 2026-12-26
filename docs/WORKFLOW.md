@@ -80,3 +80,13 @@ Upstream is `capawesome-team/capacitor-firebase`; the ported packages are `@capa
 6. For the automated port (its runner is `scripts/port.mjs` of org-408/dep-keeper): [`scripts/port-upstream.md`](../scripts/port-upstream.md)
    is what it is told about this repository (keep it in step with the layout), and `bash scripts/port-checks.sh` runs the
    checks a port must pass, one `PORT_CHECK` line per step. It also works by hand on a Mac.
+
+### Other dependencies
+
+Everything else (npm and Cargo, including `examples/firebase-tester`) is updated by org-408/dep-keeper
+([`targets.json`](https://github.com/org-408/dep-keeper/blob/main/targets.json)), every day at 4:00 JST: it opens the
+pull request, runs the checks and merges it into `develop`. Dependabot does not open pull requests here (its
+configuration was removed on 2026-12-27 because it did the same work twice); its security alerts stay on, and
+dep-keeper reads them. dep-keeper leaves alone `@capacitor-firebase/*` (above) and the majors that must move with
+something else: `firebase` and `@capacitor/core` with the upstream packages (their peerDependencies), and `@types/node`
+with the Node version we use.
