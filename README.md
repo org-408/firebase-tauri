@@ -7,11 +7,9 @@ and [`@capacitor-firebase/messaging`](https://github.com/capawesome-team/capacit
 that keep their API: the same method names, arguments, results and errors. An app moving from Capacitor to Tauri Mobile
 only changes an import.
 
-Status: **v0.2.1, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
+Status: **v0.2.2, an early (0.x) release** on crates.io and npm (see [Install](#install)).
 
-**Plan:** the intent is to publish the crates and npm packages. Before that, the plugins are to be adopted in a real app
-(ai-tarot-chat or Fabloom) and shown to work there, and tried on a physical device. See [Known limits](#known-limits) and
-[docs/ROADMAP.md](docs/ROADMAP.md).
+It has not been used in a production app yet: see [Known limits](#known-limits) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Plugin                                                            | Rust crate                           | npm package                              | Port of                              |
 | ----------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- | ------------------------------------ |
@@ -36,13 +34,13 @@ new upstream release can be followed mechanically (see [Following upstream](#fol
 
 ## Install
 
-Not on crates.io or npm yet; use the git tag. In `src-tauri/Cargo.toml`:
+Add the ones you use:
 
-```toml
-[dependencies]
-tauri-plugin-firebase-analytics = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.2.1" }
-tauri-plugin-firebase-crashlytics = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.2.1" }
-tauri-plugin-firebase-messaging = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.2.1" }
+```sh
+# in src-tauri
+cargo add tauri-plugin-firebase-analytics tauri-plugin-firebase-crashlytics tauri-plugin-firebase-messaging
+# TypeScript API
+npm install tauri-plugin-firebase-analytics-api tauri-plugin-firebase-crashlytics-api tauri-plugin-firebase-messaging-api
 ```
 
 ```rust
@@ -58,9 +56,7 @@ In `src-tauri/capabilities/default.json`:
 { "permissions": ["firebase-analytics:default", "firebase-crashlytics:default", "firebase-messaging:default"] }
 ```
 
-The TypeScript API is built into `dist-js/` and committed, so it installs from git as well (a workspace subfolder:
-copy it, or use a package manager that installs from a git subdirectory). After publishing:
-`npm i tauri-plugin-firebase-analytics-api tauri-plugin-firebase-crashlytics-api tauri-plugin-firebase-messaging-api`.
+Moving from Capacitor only changes the import:
 
 ```ts
 // before (Capacitor)
@@ -153,7 +149,7 @@ What has been run, and what has not (details: [docs/TECH-NOTES.md §9](docs/TECH
 
 **Not verified yet:**
 
-- No physical device has been tried, on either platform.
+- Analytics and Crashlytics on a physical device, on either platform (Messaging has been: see below).
 - An iOS crash reaching the Crashlytics console (it needs the dSYM upload step in your build).
 - Analytics events showing up in the Firebase console (the calls return without error; the console
   side has not been looked at).
