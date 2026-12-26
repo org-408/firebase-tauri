@@ -2872,7 +2872,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-firebase-analytics"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -2883,7 +2883,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-firebase-crashlytics"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "serde",
  "serde_json",
@@ -2894,7 +2894,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-firebase-messaging"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "serde",
  "serde_json",
