@@ -134,6 +134,12 @@ unrecognized selector` (found 2026-11-21 with the first run against a Firebase t
 showed). `src/lib.rs` refers to `GULNSDataZlibErrorDomain`, a symbol of the same object, which keeps it. After the fix all 18
 Firebase checks of `examples/firebase-tester` pass on the iOS Simulator (Xcode 27.0).
 
+Every plugin's `src/lib.rs` has this reference, not only Analytics': FirebaseCore's heartbeat (`Data.zipped()`) calls the same
+category, and Messaging and Installations (which Crashlytics uses) send it. An app with Messaging alone aborted once after its
+start on an iPhone (2026-12-26, v0.2.0). It does not happen on every start, so check the linked binary, not only that the app
+runs: `nm <app binary> | grep 'NSData(GULGzip)'`. The Rust statics are private to each crate and only refer to the symbol, so
+several plugins in one app do not collide.
+
 ### Verification status (2026-11-21)
 
 All 18 Firebase checks of `examples/firebase-tester` pass against a Firebase test project on the iOS Simulator (Xcode 27.0, iOS 27)
