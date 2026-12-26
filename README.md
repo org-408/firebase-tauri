@@ -40,8 +40,11 @@ Add the ones you use:
 # in src-tauri
 cargo add tauri-plugin-firebase-analytics tauri-plugin-firebase-crashlytics tauri-plugin-firebase-messaging
 # TypeScript API
-npm install tauri-plugin-firebase-analytics-api tauri-plugin-firebase-crashlytics-api tauri-plugin-firebase-messaging-api
+npm install tauri-plugin-firebase-analytics-api tauri-plugin-firebase-crashlytics-api tauri-plugin-firebase-messaging-api firebase
 ```
+
+`firebase` (the Firebase JS SDK) is used on desktop and the web only, but bundlers such as Vite resolve it at build time, so
+install it for a mobile-only app too. It is loaded only when the web implementation runs.
 
 ```rust
 tauri::Builder::default()
