@@ -7,7 +7,7 @@ and [`@capacitor-firebase/messaging`](https://github.com/capawesome-team/capacit
 that keep their API: the same method names, arguments, results and errors. An app moving from Capacitor to Tauri Mobile
 only changes an import.
 
-Status: **v0.1.1, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
+Status: **v0.2.1, not published to crates.io / npm yet.** Use it from git for now (see [Install](#install)).
 
 **Plan:** the intent is to publish the crates and npm packages. Before that, the plugins are to be adopted in a real app
 (ai-tarot-chat or Fabloom) and shown to work there, and tried on a physical device. See [Known limits](#known-limits) and
@@ -40,9 +40,9 @@ Not on crates.io or npm yet; use the git tag. In `src-tauri/Cargo.toml`:
 
 ```toml
 [dependencies]
-tauri-plugin-firebase-analytics = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.1.1" }
-tauri-plugin-firebase-crashlytics = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.1.1" }
-tauri-plugin-firebase-messaging = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.1.1" }
+tauri-plugin-firebase-analytics = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.2.1" }
+tauri-plugin-firebase-crashlytics = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.2.1" }
+tauri-plugin-firebase-messaging = { git = "https://github.com/org-408/firebase-tauri", tag = "v0.2.1" }
 ```
 
 ```rust
