@@ -106,6 +106,13 @@ for (const { key, Name, iface, count, listeners } of packages) {
       expect(readDir(`crates/${crate}/ios`, '.swift')).toContain(`@_cdecl("${entry}")`);
     });
 
+    // Without it the app's linker drops a category Firebase calls, and the app aborts now and then (docs/TECH-NOTES.md §9)
+    it("keeps GoogleUtilities' NSData category in the iOS app", () => {
+      expect(read(`crates/${crate}/src/lib.rs`)).toMatch(
+        /#\[used\]\nstatic KEEP_GOOGLE_UTILITIES_NSDATA: [^;]+addr_of!\(GULNSDataZlibErrorDomain\)/,
+      );
+    });
+
     it('has an Android method for each', () => {
       expect(sorted(javaMethods(`crates/${crate}/android`))).toEqual(sorted(nativeNames));
     });
