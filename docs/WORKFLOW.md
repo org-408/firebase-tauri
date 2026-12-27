@@ -87,6 +87,5 @@ Everything else (npm and Cargo, including `examples/firebase-tester`) is updated
 ([`targets.json`](https://github.com/org-408/dep-keeper/blob/main/targets.json)), every day at 4:00 JST: it opens the
 pull request, runs the checks and merges it into `develop`. Dependabot does not open pull requests here (its
 configuration was removed on 2026-12-27 because it did the same work twice); its security alerts stay on, and
-dep-keeper reads them. dep-keeper leaves alone `@capacitor-firebase/*` (above) and the majors that must move with
-something else: `firebase` and `@capacitor/core` with the upstream packages (their peerDependencies), and `@types/node`
-with the Node version we use.
+dep-keeper reads them. dep-keeper leaves alone `@capacitor-firebase/*` (above) and the majors of `firebase` and
+`@capacitor/core`, which must move with the upstream packages (their peerDependencies).
