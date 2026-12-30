@@ -9,7 +9,8 @@ only changes an import.
 
 Status: **v0.2.3, an early (0.x) release** on crates.io and npm (see [Install](#install)).
 
-It has not been used in a production app yet: see [Known limits](#known-limits) and [docs/ROADMAP.md](docs/ROADMAP.md).
+It is not in a released app yet. Messaging is in two apps that are in testing (see [Apps using it](#apps-using-it)).
+See also [Known limits](#known-limits) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Plugin                                                            | Rust crate                           | npm package                              | Port of                              |
 | ----------------------------------------------------------------- | ------------------------------------ | ---------------------------------------- | ------------------------------------ |
@@ -19,6 +20,17 @@ It has not been used in a production app yet: see [Known limits](#known-limits) 
 
 This is an independent community project. It is not affiliated with or endorsed by Google, the Tauri Programme or
 Capawesome, and it is not an official Tauri plugin.
+
+## Apps using it
+
+Both apps are made by us, the maintainers.
+
+| App | Platform | What it uses | Status |
+| --- | --- | --- | --- |
+| [Mnemosyne Loom](https://mnemosyne-loom.app), English learning (site in Japanese) | iOS, Android | Messaging | In testing |
+| [Fabloom](https://fabloom-ai.app/en), writing long-form fiction | iOS, Android | Messaging | In testing |
+
+Analytics and Crashlytics are not in an app yet. Using one of them in yours? Open a pull request that adds it here.
 
 ## How it works
 
