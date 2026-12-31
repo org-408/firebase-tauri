@@ -9,7 +9,7 @@ The task number is the GitHub issue number.
 
 ## Published to crates.io and npm
 
-The three crates and their `-api` npm packages are published by the maintainer, not by CI. The first version is 0.2.3, an
+The three crates and their `-api` npm packages are published with `release.yml` (`docs/WORKFLOW.md` §3). The first version is 0.2.3, an
 early 0.x release; adoption in a real app comes after publishing (decided 2026-12-27, #63).
 
 ## Still to do

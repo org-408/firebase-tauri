@@ -3,8 +3,8 @@ name: Release
 # Publishes the crates and npm packages of one tag to crates.io and npm with Trusted Publishing: no stored tokens, and
 # no passkey per package. The same file is in admob-tauri, purchases-tauri and firebase-tauri: change them together.
 #
-# Run by hand only (docs/WORKFLOW.md, "公開" / "Publishing"), and only after the maintainer confirms the version.
-# The default is a dry run, which has no permission to publish. This is not CI: it runs no tests (those are the local
+# Started by org-408/writer-server after it ports an upstream release and tags it, or by hand (docs/WORKFLOW.md, "公開" /
+# "Publishing"); by hand only after the maintainer confirms the version. The default is a dry run, which has no permission to publish. This is not CI: it runs no tests (those are the local
 # CI's job, before the tag), installs no dependencies and runs no package scripts, so nothing else sees the credentials.
 # Registries trust this file by its name (release.yml): renaming it breaks publishing.
 on:
