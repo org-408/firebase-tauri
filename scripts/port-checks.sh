@@ -152,6 +152,9 @@ step npm-verify npm run verify
 step cargo-fmt cargo fmt --all --check
 step cargo-clippy cargo clippy --workspace --all-targets -- -D warnings
 step cargo-test cargo test --workspace
+# What is packaged builds on its own: the last check before the version is published without a person (release.yml does
+# not build). --allow-dirty: a port is checked before it is committed
+step cargo-package cargo publish --workspace --dry-run --locked --allow-dirty
 # --jobs 1: the plugins' SwiftPM downloads collide when their build scripts run at the same time (README, Development)
 step swift-ios env IPHONEOS_DEPLOYMENT_TARGET=15.0 cargo check --workspace --target aarch64-apple-ios-sim --jobs 1
 step cargo-android cargo check --workspace --target aarch64-linux-android

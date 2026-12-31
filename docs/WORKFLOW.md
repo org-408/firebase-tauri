@@ -30,7 +30,11 @@ here is written down.
   `tauri-plugin-firebase-crashlytics-api`, `tauri-plugin-firebase-messaging-api` (the official-plugin naming scheme, without
   claiming to be official).
 - First published as 0.2.3 (2026-12-27, #63).
-- To publish a version (only after the maintainers confirm: a published version cannot be removed or replaced):
+- A version made by the automated port (§6) is published without a person (decided 2026-12-31): after the tag,
+  org-408/writer-server starts `release.yml` with `publish=true` and mails the result. When it fails, the reason and how
+  to run it again are also on the pull request.
+- To publish a version raised by hand (only after the maintainers confirm: a published version cannot be removed or
+  replaced):
   1. Before tagging, on this machine: `cargo publish --workspace --dry-run`. It builds what is packaged; the release
      workflow does not build.
   2. After tagging, a dry run: `gh workflow run release.yml -R org-408/firebase-tauri -f tag=v<version>`
@@ -40,7 +44,8 @@ here is written down.
   stopped on 2026-12-16 is CI, and publishing is not CI. The same file is in admob-tauri, purchases-tauri and
   firebase-tauri: change them together.
 - **The registries still need a one-time setup (not done as of 2026-12-31).** npm drops a setup that has not published
-  within 2 days, so do it after the next version's dry run passes. Everywhere: owner `org-408`, repository
+  within 2 days, so do it when the next version comes out. Until then an automated run stops where it asks crates.io
+  for a token, before anything is published; after the setup, run step 3. Everywhere: owner `org-408`, repository
   `firebase-tauri`, workflow `release.yml`, no environment.
   - npm (each of the three packages): Settings → Trusted publishing. Under Allowed actions also choose `npm publish` (the
     default allows only staged publishing, and the run would fail). It asks for the maintainer's passkey.
@@ -59,7 +64,8 @@ here is written down.
 - `npm run verify` (format, build, types, tests including `apiParity`)
 - Swift or Java changed: `cargo check --workspace --target aarch64-apple-ios-sim`, and for Android
   `cargo check --workspace --target aarch64-linux-android` then `gradle -p crates/<crate>/android compileDebugJavaWithJavac`
-- `bash scripts/port-checks.sh` runs all of the above and `tester-ios`: it builds `examples/firebase-tester`, starts it on
+- `bash scripts/port-checks.sh` runs all of the above, `cargo-package` (the crates build as packaged) and
+  `tester-ios`: it builds `examples/firebase-tester`, starts it on
   an iOS Simulator made for the run and fails when one of its `plugin` checks fails. The `firebase` checks are skipped
   there (no Firebase project).
 - Behaviour changed: run `examples/firebase-tester` on an iOS simulator and an Android emulator with a Firebase **test**
@@ -81,7 +87,7 @@ Upstream is `capawesome-team/capacitor-firebase`; the ported packages are `@capa
 2. From 2026-12-24 the pull request is ported and released without a person. org-408/writer-server
    (`apps/web/lib/upstream-port/`) looks for it every hour, runs the port on a Mac (Xcode Cloud, org-408/kit-port-host), and
    judges the result (the rules of org-408/dep-keeper and a reviewing AI). If nothing stops it, it pushes the port with a
-   `Port-Job:` line and the `local-ci` mark, merges it into `develop` and runs `scripts/tag.sh`. A release with nothing to
+   `Port-Job:` line and the `local-ci` mark, merges it into `develop`, runs `scripts/tag.sh` and publishes the version to crates.io and npm (§3). A release with nothing to
    port leaves our version as it is: the pull request is merged and no tag is made.
    It stops, leaves the pull request open, comments the reason and sends a mail when a check fails, a rule or the reviewer
    objects, or `develop` moved meanwhile. Then port or finish it by hand as below. A pull request with a commit by anyone
