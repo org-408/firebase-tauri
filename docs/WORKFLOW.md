@@ -29,8 +29,24 @@ here is written down.
   `tauri-plugin-firebase-crashlytics`, `tauri-plugin-firebase-messaging`; npm `tauri-plugin-firebase-analytics-api`,
   `tauri-plugin-firebase-crashlytics-api`, `tauri-plugin-firebase-messaging-api` (the official-plugin naming scheme, without
   claiming to be official).
-- First published as 0.2.3 (2026-12-27, #63). To publish a version: check out its tag, then `cargo publish -p <crate>` and
-  `npm publish -w <package>`. Do this only after the maintainers confirm.
+- First published as 0.2.3 (2026-12-27, #63).
+- To publish a version (only after the maintainers confirm: a published version cannot be removed or replaced):
+  1. Before tagging, on this machine: `cargo publish --workspace --dry-run`. It builds what is packaged; the release
+     workflow does not build.
+  2. After tagging, a dry run: `gh workflow run release.yml -R org-408/firebase-tauri -f tag=v<version>`
+  3. Publish: the same command with `-f publish=true`. What is already published is skipped, so a run that failed halfway
+     can be run again.
+- `.github/workflows/release.yml` uses Trusted Publishing: no stored tokens, no passkey per package. It runs no tests: what
+  stopped on 2026-12-16 is CI, and publishing is not CI. The same file is in admob-tauri, purchases-tauri and
+  firebase-tauri: change them together.
+- **The registries still need a one-time setup (not done as of 2026-12-31).** npm drops a setup that has not published
+  within 2 days, so do it after the next version's dry run passes. Everywhere: owner `org-408`, repository
+  `firebase-tauri`, workflow `release.yml`, no environment.
+  - npm (each of the three packages): Settings → Trusted publishing. Under Allowed actions also choose `npm publish` (the
+    default allows only staged publishing, and the run would fail). It asks for the maintainer's passkey.
+  - crates.io (each of the three crates): Settings → Trusted Publishing.
+  - Rewrite this item once a version has been published this way. To publish before the setup: check out the tag, then
+    `cargo publish -p <crate>` and `npm publish -w <package>` (one passkey approval per npm package).
 - `LICENSE` and `NOTICE` are copied into every crate: change them together.
 
 ## 4. Using it from an app
