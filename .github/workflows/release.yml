@@ -1,0 +1,135 @@
+name: Release
+
+# Publishes the crates and npm packages of one tag to crates.io and npm with Trusted Publishing: no stored tokens, and
+# no passkey per package. The same file is in admob-tauri, purchases-tauri and firebase-tauri: change them together.
+#
+# Run by hand only (docs/WORKFLOW.md, "公開" / "Publishing"), and only after the maintainer confirms the version.
+# The default is a dry run, which has no permission to publish. This is not CI: it runs no tests (those are the local
+# CI's job, before the tag), installs no dependencies and runs no package scripts, so nothing else sees the credentials.
+# Registries trust this file by its name (release.yml): renaming it breaks publishing.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to publish (for example v0.2.7)
+        type: string
+        required: true
+      publish:
+        description: Really publish (off = dry run). A published version cannot be replaced
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      crates: ${{ steps.plan.outputs.crates }}
+      npm: ${{ steps.plan.outputs.npm }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the tag, which must be on develop
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a version tag: $TAG"; exit 1; }
+          git checkout -q --detach "refs/tags/$TAG"
+          git merge-base --is-ancestor HEAD origin/develop || { echo "::error::$TAG is not on develop"; exit 1; }
+      - name: Every version is the tag's; list what is not published yet
+        id: plan
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          version="${TAG#v}"
+          # published <url>: 0 = there, 1 = not there; anything but 200 and 404 stops the run
+          published() {
+            local code
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 -A 'org-408 release workflow' "$1")
+            case "$code" in
+              200) return 0 ;;
+              404) return 1 ;;
+              *) echo "::error::$1 answered $code" >&2; exit 1 ;;
+            esac
+          }
+          agree() { [ "$2" = "$version" ] || { echo "::error::$1 is $2, not $version"; exit 1; }; }
+
+          crates=() npm=()
+          list=$(cargo metadata --no-deps --format-version 1 --locked | jq -r '.packages[] | select(.publish != []) | "\(.name) \(.version)"')
+          while read -r name v; do
+            agree "crate $name" "$v"
+            if published "https://crates.io/api/v1/crates/$name/$v"; then echo "crates.io: $name $v is already there"; else crates+=("$name"); fi
+          done <<< "$list"
+          list=$(jq -r 'select(.private != true) | "\(.name) \(.version)"' crates/*/package.json | LC_ALL=C sort)
+          while read -r name v; do
+            agree "npm $name" "$v"
+            if published "https://registry.npmjs.org/$name/$v"; then echo "npm: $name $v is already there"; else npm+=("$name"); fi
+          done <<< "$list"
+
+          {
+            echo "sha=$(git rev-parse HEAD)"
+            echo "crates=${crates[*]}"
+            echo "npm=${npm[*]}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### $TAG"
+            echo "- To publish on crates.io: ${crates[*]:-nothing}"
+            echo "- To publish on npm: ${npm[*]:-nothing}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Package everything (nothing is uploaded)
+        run: |
+          cargo publish --workspace --dry-run --no-verify --locked
+          for dir in crates/*/; do npm pack --dry-run --ignore-scripts "./$dir"; done
+
+  publish:
+    needs: check
+    if: inputs.publish && (needs.check.outputs.crates != '' || needs.check.outputs.npm != '')
+    runs-on: ubuntu-latest # Trusted Publishing on npm needs a GitHub-hosted runner
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24 # npm 11.5.1 or later
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # First, so that a missing setup on crates.io stops the run before anything is published. If a later step fails,
+      # run the workflow again: what is already published is skipped
+      - name: A short-lived crates.io token
+        if: needs.check.outputs.crates != ''
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+      - name: npm
+        if: needs.check.outputs.npm != ''
+        env:
+          PACKAGES: ${{ needs.check.outputs.npm }}
+        run: |
+          for name in $PACKAGES; do npm publish --ignore-scripts --access public -w "$name"; done
+      - name: crates.io
+        if: needs.check.outputs.crates != ''
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+          PACKAGES: ${{ needs.check.outputs.crates }}
+        run: |
+          for name in $PACKAGES; do cargo publish --no-verify --locked -p "$name"; done
